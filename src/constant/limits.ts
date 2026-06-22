@@ -1,0 +1,9 @@
+export const MAX_IMAGE_BATCH_SIZE = 50
+export const MAX_PDF_FILE_SIZE = 100 * 1024 * 1024
+export const MAX_IMAGE_FILE_SIZE = 50 * 1024 * 1024
+export const MEMORY_WARNING_THRESHOLD = 0.7
+export const MEMORY_ABORT_THRESHOLD = 0.9
+export const MAX_SURVEILLANCE_ZONES = 5
+export const MIN_POLYGON_VERTICES = 3
+export const MAX_POLYGON_VERTICES = 12
+export const TOUCH_TARGET_MIN_SIZE = 44

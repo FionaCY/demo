@@ -1,0 +1,36 @@
+{
+  "AppHeader": {
+    "title": "WASM NAS 工具集",
+    "home": "首页"
+  },
+  "GlobalActions": {
+    "confirm": "确认",
+    "cancel": "取消",
+    "download": "下载",
+    "upload": "上传",
+    "reset": "重置",
+    "processing": "处理中...",
+    "done": "完成",
+    "delete": "删除",
+    "save": "保存",
+    "close": "关闭"
+  },
+  "GlobalStatus": {
+    "loading": "加载中...",
+    "error": "出错了",
+    "success": "操作成功",
+    "noData": "暂无数据"
+  },
+  "FileUploader": {
+    "dragHint": "拖拽文件到此处，或点击选择文件",
+    "acceptTypes": "支持格式：{types}",
+    "maxFiles": "最多选择 {max} 个文件",
+    "maxSize": "单个文件不超过 {size}",
+    "unsupportedFormat": "不支持的文件格式",
+    "fileTooLarge": "文件体积超出限制"
+  },
+  "ProgressBar": {
+    "progress": "{current}/{total}",
+    "percentage": "{percent}%"
+  }
+}
