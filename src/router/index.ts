@@ -1,7 +1,7 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createMemoryHistory, createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
-const routes: RouteRecordRaw[] = [
+export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
@@ -10,6 +10,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/image',
     name: 'image',
+    redirect: { name: 'image-converter' },
     component: () => import('@/views/layout/ParentRouterView.vue'),
     children: [
       {
@@ -64,6 +65,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/pdf',
     name: 'pdf',
+    redirect: { name: 'pdf-merge' },
     component: () => import('@/views/layout/ParentRouterView.vue'),
     children: [
       {
@@ -116,6 +118,6 @@ const routes: RouteRecordRaw[] = [
 ]
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: typeof window === 'undefined' ? createMemoryHistory() : createWebHistory(),
   routes,
 })
