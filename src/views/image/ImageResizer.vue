@@ -8,8 +8,10 @@ import { useBatchProcessing } from '@/hooks/useBatchProcessing'
 import { useFileDownload } from '@/hooks/useFileDownload'
 import { useImageResizer, IMAGE_RESIZE_PRESETS } from '@/hooks/useImageResizer'
 import { getOutputFileName } from '@/utils/imageProcessor'
+import CropEditor from './components/CropEditor.vue'
 import type { FileProcessingResult } from '@/types/toolkit'
 import type { ImageOutputFormat } from '@/types/image'
+import type { CropRect } from '@/utils/imageCropGeometry'
 
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
@@ -25,6 +27,7 @@ const {
   getPresetLabel,
   handlePreset,
   processOneFile,
+  processCropFile,
 } = useImageResizer()
 
 const {
@@ -40,7 +43,12 @@ const {
 } = useBatchProcessing<Blob>()
 
 const selectedFiles = ref<File[]>([])
+const activeCropRect = ref<CropRect | null>(null)
 const hasFiles = computed(() => selectedFiles.value.length > 0)
+const cropFiles = computed(() => selectedFiles.value.slice(0, 1))
+const firstFile = computed(() => selectedFiles.value[0] ?? null)
+const isCropMode = computed(() => toolMode.value === 'crop')
+const hasMultipleFilesInCropMode = computed(() => isCropMode.value && selectedFiles.value.length > 1)
 
 function inferFormat(fileName: string): ImageOutputFormat {
   const ext = fileName.split('.').pop()?.toLowerCase() ?? 'jpeg'
@@ -51,11 +59,26 @@ function inferFormat(fileName: string): ImageOutputFormat {
 
 function handleFilesSelected(files: File[]) {
   selectedFiles.value = files
+  activeCropRect.value = null
   reset()
 }
 
 async function handleApply() {
+  if (toolMode.value === 'crop') {
+    if (!firstFile.value || !activeCropRect.value) return
+    await processFiles(cropFiles.value, (file) => processCropFile(file, activeCropRect.value as CropRect))
+    return
+  }
   await processFiles(selectedFiles.value, processOneFile)
+}
+
+function handleCropChange(rect: CropRect) {
+  activeCropRect.value = rect
+}
+
+function handleCropTargetChange(size: { width: number; height: number }) {
+  targetWidth.value = size.width
+  targetHeight.value = size.height
 }
 
 function handleDownloadSingle(index: number) {
@@ -88,6 +111,7 @@ async function handleDownloadAll() {
 
 function handleReset() {
   selectedFiles.value = []
+  activeCropRect.value = null
   reset()
 }
 </script>
@@ -182,6 +206,20 @@ function handleReset() {
             </label>
           </div>
 
+          <p v-if="hasMultipleFilesInCropMode" class="resizer__notice">
+            {{ '裁剪模式仅处理首张图片，缩放模式仍支持批量处理。' }}
+          </p>
+
+          <CropEditor
+            v-if="toolMode === 'crop' && firstFile"
+            :file="firstFile"
+            :target-width="targetWidth"
+            :target-height="targetHeight"
+            :disabled="isProcessing"
+            @crop-change="handleCropChange"
+            @target-change="handleCropTargetChange"
+          />
+
           <div class="resizer__field">
             <span class="resizer__label">{{ '预设尺寸' }}</span>
             <div class="resizer__presets">
@@ -208,7 +246,7 @@ function handleReset() {
 
         <ProgressBar :current="currentIndex + 1" :total="totalCount" :status="status" />
 
-        <ImageToolResultList :files="selectedFiles" :results="results" @download="handleDownloadSingle" />
+        <ImageToolResultList :files="isCropMode ? cropFiles : selectedFiles" :results="results" @download="handleDownloadSingle" />
 
         <div v-if="isDone && successCount > 1" class="resizer__batch-download">
           <button class="resizer__btn resizer__btn--primary" type="button" @click="handleDownloadAll">
@@ -271,6 +309,16 @@ function handleReset() {
   gap: 0.35rem;
   font-size: 0.875rem;
   color: var(--color-text);
+}
+
+.resizer__notice {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  color: var(--color-text);
+  font-size: 0.875rem;
 }
 
 .resizer__toggle-group,
