@@ -1,5 +1,5 @@
 <template>
-  <ToolLayout :title="t('ToolCard.pdfCompress')">
+  <ToolLayout :title="'PDF 压缩'">
     <div class="pdf-compress flex min-h-[320px] flex-col gap-6">
       <FileUploader accept=".pdf" multiple @files-selected="handleFilesSelected" />
 
@@ -7,7 +7,7 @@
         class="pdf-compress__levels m-0 flex flex-col gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] p-4"
       >
         <legend class="px-1 text-sm font-medium text-[var(--color-text)]">
-          {{ $t('PdfCompress.title') }}
+          PDF 压缩
         </legend>
 
         <label
@@ -44,20 +44,20 @@
               {{ row.fileName }}
             </p>
             <p class="pdf-compress__sizes mt-1 text-xs text-[var(--color-text-secondary)]">
-              <span>{{ $t('PdfCompress.beforeSize') }}: {{ formatFileSize(row.originalSize) }}</span>
+              <span>压缩前: {{ formatFileSize(row.originalSize) }}</span>
               <template v-if="row.status === 'done' && row.compressedSize !== undefined">
                 <span class="mx-1">·</span>
-                <span>{{ $t('PdfCompress.afterSize') }}: {{ formatFileSize(row.compressedSize) }}</span>
+                <span>压缩后: {{ formatFileSize(row.compressedSize) }}</span>
                 <span class="mx-1">·</span>
-                <span>{{ $t('PdfCompress.ratio') }}: {{ formatRatioPercent(row.ratio) }}</span>
+                <span>压缩比: {{ formatRatioPercent(row.ratio) }}</span>
                 <span v-if="row.savedPercent !== undefined" class="mx-1">·</span>
                 <span v-if="row.savedPercent !== undefined" class="text-success-6">
-                  {{ $t('PdfCompress.saved', { percent: row.savedPercent }) }}
+                  减小 {{ row.savedPercent }}%
                 </span>
               </template>
             </p>
             <p v-if="row.status === 'error'" class="pdf-compress__err mt-1 text-xs text-[var(--color-danger)]">
-              {{ $t('PdfCompress.compressFailed') }}
+              压缩失败
             </p>
           </div>
           <div class="pdf-compress__row-status shrink-0 text-xs text-[var(--color-text-secondary)]">
@@ -69,7 +69,7 @@
             :disabled="isCompressing"
             @click="handleRemoveRow(row.id)"
           >
-            {{ $t('PdfCompress.removeFile') }}
+            移除
           </button>
         </li>
       </ul>
@@ -83,7 +83,7 @@
           :disabled="items.length === 0 || isCompressing"
           @click="handleClearAll"
         >
-          {{ $t('PdfCompress.clearAll') }}
+          清空全部
         </button>
         <button
           type="button"
@@ -91,7 +91,7 @@
           :disabled="items.length === 0 || isCompressing"
           @click="handleCompressAndDownload"
         >
-          {{ isCompressing ? $t('PdfCompress.compressing') : $t('PdfCompress.compressButton') }}
+          {{ isCompressing ? '压缩中...' : '压缩并下载' }}
         </button>
       </div>
 
@@ -104,7 +104,7 @@
         <span
           class="pdf-compress__spinner inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
         />
-        <span>{{ $t('PdfCompress.compressing') }}</span>
+        <span>压缩中...</span>
       </div>
     </div>
   </ToolLayout>
@@ -112,7 +112,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { FileUploader } from '@/components/file-uploader'
 import { ToolLayout } from '@/components/tool-layout'
 import { useFileDownload } from '@/hooks/useFileDownload'
@@ -140,7 +139,6 @@ interface CompressQueueItem {
   compressedData?: Uint8Array
 }
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
 const items = ref<CompressQueueItem[]>([])
@@ -150,18 +148,18 @@ const isCompressing = ref(false)
 const levelOptions = computed(() => [
   {
     value: 'light' as const,
-    label: t('PdfCompress.levelLight'),
-    desc: t('PdfCompress.levelLightDesc'),
+    label: '轻度压缩',
+    desc: '保持较高画质，文件体积略有减小',
   },
   {
     value: 'standard' as const,
-    label: t('PdfCompress.levelStandard'),
-    desc: t('PdfCompress.levelStandardDesc'),
+    label: '标准压缩',
+    desc: '平衡画质与体积，推荐日常使用',
   },
   {
     value: 'deep' as const,
-    label: t('PdfCompress.levelDeep'),
-    desc: t('PdfCompress.levelDeepDesc'),
+    label: '深度压缩',
+    desc: '最大程度缩小体积，画质可能有所下降',
   },
 ])
 
@@ -195,15 +193,15 @@ function formatRatioPercent(ratio: number | undefined): string {
 
 function statusLabel(status: CompressQueueItem['status']): string {
   if (status === 'idle') {
-    return t('PdfCompress.statusIdle')
+    return '待压缩'
   }
   if (status === 'compressing') {
-    return t('PdfCompress.statusCompressing')
+    return '压缩中'
   }
   if (status === 'done') {
-    return t('PdfCompress.statusDone')
+    return '已完成'
   }
-  return t('PdfCompress.statusError')
+  return '失败'
 }
 
 function buildCompressedFileName(originalName: string): string {
@@ -308,7 +306,7 @@ async function handleCompressAndDownload(): Promise<void> {
         type: 'application/pdf',
       }),
     }))
-    await downloadAsZip(zipItems, t('PdfCompress.downloadZipName'))
+    await downloadAsZip(zipItems, 'compressed-pdfs.zip')
   } finally {
     isCompressing.value = false
   }

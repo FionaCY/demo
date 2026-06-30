@@ -1,5 +1,5 @@
 <template>
-  <ToolLayout :title="t('ToolCard.pdfExtractText')">
+  <ToolLayout :title="'PDF 文字提取'">
     <div class="pdf-extract-text flex min-h-[320px] flex-col gap-4">
       <FileUploader accept=".pdf" :max-files="1" @files-selected="handleFilesSelected" />
 
@@ -8,11 +8,11 @@
         class="pdf-extract-text__controls flex flex-col gap-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] p-4"
       >
         <p class="text-sm text-[var(--color-text-secondary)]">
-          {{ $t('PdfMerge.totalPages', { count: pageCount }) }}
+          共 {{ pageCount }} 页
         </p>
 
         <fieldset class="m-0 flex flex-wrap gap-4 border-0 p-0">
-          <legend class="sr-only">{{ $t('PdfExtractText.title') }}</legend>
+          <legend class="sr-only">PDF 文字提取</legend>
           <label class="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
             <input
               v-model="extractMode"
@@ -21,7 +21,7 @@
               class="text-[var(--color-primary)]"
               :disabled="isExtracting"
             />
-            {{ $t('PdfExtractText.modeFull') }}
+            全文提取
           </label>
           <label class="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
             <input
@@ -31,13 +31,13 @@
               class="text-[var(--color-primary)]"
               :disabled="isExtracting"
             />
-            {{ $t('PdfExtractText.modePage') }}
+            按页提取
           </label>
         </fieldset>
 
         <div v-if="extractMode === 'page'" class="flex flex-col gap-3">
           <label class="flex flex-col gap-1 text-sm text-[var(--color-text)]">
-            <span>{{ $t('PdfExtractText.pageSelect') }}</span>
+            <span>选择页码</span>
             <input
               v-model.number="selectedPage"
               type="number"
@@ -63,7 +63,7 @@
                   : 'border-transparent hover:border-[var(--color-border)]'
               "
               :disabled="isExtracting"
-              :aria-label="$t('PdfExtractText.pageThumbAria', { page: thumb.page })"
+              :aria-label="`选择第 ${thumb.page} 页`"
               @click="handleSelectPage(thumb.page)"
             >
               <img
@@ -88,7 +88,7 @@
           :disabled="isExtracting"
           @click="handleExtract"
         >
-          {{ isExtracting ? $t('PdfExtractText.extracting') : $t('PdfExtractText.extractButton') }}
+          {{ isExtracting ? '提取中...' : '提取文字' }}
         </button>
 
         <div
@@ -101,7 +101,7 @@
             <span
               class="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
             />
-            <span>{{ $t('PdfExtractText.extracting') }}</span>
+            <span>提取中...</span>
             <span
               v-if="extractMode === 'full' && pageCount > 0"
               class="tabular-nums text-[var(--color-text-3)]"
@@ -118,7 +118,7 @@
       >
         <div class="flex flex-wrap items-center gap-3">
           <p class="text-sm text-[var(--color-text-secondary)]">
-            {{ $t('PdfExtractText.charCount', { count: charCount }) }}
+            共 {{ charCount }} 个字符
           </p>
           <button
             type="button"
@@ -126,7 +126,7 @@
             :disabled="isExtracting || charCount === 0"
             @click="handleCopy"
           >
-            {{ $t('PdfExtractText.copyButton') }}
+            复制到剪贴板
           </button>
           <button
             type="button"
@@ -134,7 +134,7 @@
             :disabled="isExtracting || charCount === 0"
             @click="handleExportTxt"
           >
-            {{ $t('PdfExtractText.exportTxt') }}
+            导出 TXT
           </button>
         </div>
         <p
@@ -149,20 +149,20 @@
           readonly
           rows="14"
           class="pdf-extract-text__textarea w-full resize-y rounded-md border border-[var(--color-border)] bg-[var(--color-bg-2)] p-3 font-mono text-sm text-[var(--color-text)]"
-          :aria-label="$t('PdfExtractText.title')"
+          aria-label="PDF 文字提取"
         />
 
         <div
           v-if="isTextEmpty"
           class="rounded-md border border-[var(--color-border)] bg-[var(--color-fill-1)] p-4 text-sm text-[var(--color-text-secondary)]"
         >
-          <p class="m-0 text-[var(--color-text)]">{{ $t('PdfExtractText.emptyText') }}</p>
-          <p class="mt-2 mb-0">{{ $t('PdfExtractText.emptyHint') }}</p>
+          <p class="m-0 text-[var(--color-text)]">未检测到可提取的文字</p>
+          <p class="mt-2 mb-0">该 PDF 可能是扫描件，建议使用 OCR 识别工具</p>
           <RouterLink
             :to="{ name: 'pdf-ocr' }"
             class="mt-2 inline-block font-medium text-[var(--color-primary)] underline"
           >
-            {{ $t('PdfOcr.title') }}
+            PDF OCR 识别
           </RouterLink>
         </div>
       </div>
@@ -173,7 +173,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useI18n } from 'vue-i18n'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { FileUploader } from '@/components/file-uploader'
 import { ToolLayout } from '@/components/tool-layout'
@@ -193,7 +192,6 @@ interface PageThumb {
   dataUrl: string | null
 }
 
-const { t } = useI18n()
 const { downloadBlob } = useFileDownload()
 const { renderThumbnail } = usePdfThumbnail(72)
 
@@ -297,11 +295,11 @@ async function handleCopy(): Promise<void> {
   try {
     await navigator.clipboard.writeText(text)
     isFeedbackError.value = false
-    feedbackMessage.value = t('PdfExtractText.copied')
+    feedbackMessage.value = '已复制到剪贴板'
   } catch (error: unknown) {
     console.error('Clipboard write failed', error)
     isFeedbackError.value = true
-    feedbackMessage.value = t('PdfExtractText.copyFailed')
+    feedbackMessage.value = '复制失败，请手动选择文本复制'
   }
 }
 

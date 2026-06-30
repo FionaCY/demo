@@ -1,5 +1,5 @@
 <template>
-  <ToolLayout :title="t('PdfOcr.title')">
+  <ToolLayout :title="'PDF OCR 识别'">
     <div class="pdf-ocr flex min-h-[320px] flex-col gap-6">
       <FileUploader accept=".pdf" :multiple="false" :max-files="1" @files-selected="handleFilesSelected" />
 
@@ -12,18 +12,18 @@
         <span
           class="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
         />
-        <span>{{ $t('PdfSplit.loadingPdf') }}</span>
+        <span>正在加载 PDF...</span>
       </div>
 
       <template v-if="pageCount > 0 && !isLoadingPdf">
         <p class="text-sm text-[var(--color-text-secondary)]">
-          {{ $t('PdfPages.pageCount', { count: pageCount }) }}
+          共 {{ pageCount }} 页
         </p>
 
         <div class="pdf-ocr__settings flex flex-col gap-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] p-4">
           <div class="flex flex-col gap-1">
             <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-ocr-lang">
-              {{ $t('PdfOcr.languageLabel') }}
+              识别语言
             </label>
             <select
               id="pdf-ocr-lang"
@@ -31,13 +31,13 @@
               class="max-w-xs rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-text)]"
               :disabled="isRecognizing"
             >
-              <option value="chi_sim+eng">{{ $t('PdfOcr.langChiEng') }}</option>
-              <option value="eng">{{ $t('PdfOcr.langEng') }}</option>
+              <option value="chi_sim+eng">中文 + 英文</option>
+              <option value="eng">仅英文</option>
             </select>
           </div>
 
           <fieldset class="m-0 flex flex-wrap gap-4 border-0 p-0">
-            <legend class="sr-only">{{ $t('PdfToImage.pageRange') }}</legend>
+            <legend class="sr-only">页面范围</legend>
             <label class="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
               <input
                 v-model="rangeMode"
@@ -46,7 +46,7 @@
                 class="text-[var(--color-primary)]"
                 :disabled="isRecognizing"
               />
-              {{ $t('PdfOcr.pageRangeAll') }}
+              全部页面
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
               <input
@@ -56,13 +56,13 @@
                 class="text-[var(--color-primary)]"
                 :disabled="isRecognizing"
               />
-              {{ $t('PdfOcr.pageRangeCustom') }}
+              自定义范围
             </label>
           </fieldset>
 
           <div v-if="rangeMode === 'custom'" class="flex flex-col gap-1">
             <label class="text-sm text-[var(--color-text-secondary)]" for="pdf-ocr-range">
-              {{ $t('PdfOcr.rangeInput') }}
+              页码范围（如 1-5）
             </label>
             <input
               id="pdf-ocr-range"
@@ -73,7 +73,7 @@
               placeholder="1-5"
             />
             <p v-if="rangeError" class="text-xs text-[var(--color-danger)]">
-              {{ $t('PdfOcr.invalidRange') }}
+              页码范围无效，请检查输入
             </p>
           </div>
 
@@ -83,7 +83,7 @@
             :disabled="!canRecognize"
             @click="handleRecognize"
           >
-            {{ isRecognizing ? $t('PdfOcr.recognizing') : $t('PdfOcr.recognizeButton') }}
+            {{ isRecognizing ? '识别中...' : '开始识别' }}
           </button>
         </div>
 
@@ -97,7 +97,7 @@
             <span
               class="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
             />
-            <span>{{ $t('PdfOcr.progress', { current: progressCurrent, total: progressTotal }) }}</span>
+            <span>正在识别第 {{ progressCurrent }} / {{ progressTotal }} 页</span>
           </div>
           <div class="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-[var(--color-fill-2)]">
             <div
@@ -114,14 +114,14 @@
               class="rounded-md border border-[var(--color-border)] bg-transparent px-3 py-1.5 text-sm text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
               @click="handleCopyAll"
             >
-              {{ $t('PdfOcr.copyAll') }}
+              复制全部文本
             </button>
             <button
               type="button"
               class="rounded-md border border-[var(--color-border)] bg-transparent px-3 py-1.5 text-sm text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
               @click="handleExportTxt"
             >
-              {{ $t('PdfOcr.exportTxt') }}
+              导出 TXT
             </button>
           </div>
 
@@ -140,7 +140,7 @@
           >
             <div class="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-2">
               <span class="text-sm font-medium text-[var(--color-text)]">
-                {{ $t('PdfOcr.pageResult', { page: result.pageNumber, confidence: Math.round(result.confidence) }) }}
+                第 {{ result.pageNumber }} 页（置信度 {{ Math.round(result.confidence) }}%）
               </span>
               <span
                 class="rounded-full px-2 py-0.5 text-xs"
@@ -154,7 +154,7 @@
                 v-if="result.text.trim() === ''"
                 class="text-sm text-[var(--color-text-secondary)]"
               >
-                {{ $t('PdfOcr.noTextFound') }}
+                未识别到文字
               </p>
               <pre
                 v-else
@@ -170,7 +170,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { FileUploader } from '@/components/file-uploader'
 import { ToolLayout } from '@/components/tool-layout'
 import { useFileDownload } from '@/hooks/useFileDownload'
@@ -181,7 +180,6 @@ import { parsePageRangeToOneBasedIndices } from '@/utils/pdfToImage'
 
 type RangeMode = 'all' | 'custom'
 
-const { t } = useI18n()
 const { downloadBlob } = useFileDownload()
 
 const pdfBuffer = ref<ArrayBuffer | null>(null)
@@ -225,12 +223,12 @@ const canRecognize = computed(() => {
 
 function confidenceLabel(confidence: number): string {
   if (confidence >= 80) {
-    return t('PdfOcr.confidenceHigh')
+    return '高'
   }
   if (confidence >= 50) {
-    return t('PdfOcr.confidenceMedium')
+    return '中'
   }
-  return t('PdfOcr.confidenceLow')
+  return '低（建议人工核对）'
 }
 
 function confidenceBadgeClass(confidence: number): string {
@@ -325,7 +323,7 @@ async function handleRecognize(): Promise<void> {
     )
   } catch (error: unknown) {
     console.error('OCR recognition failed', error)
-    feedbackMessage.value = t('GlobalStatus.error')
+    feedbackMessage.value = '出错了'
     isFeedbackError.value = true
   } finally {
     isRecognizing.value = false
@@ -336,7 +334,7 @@ async function handleRecognize(): Promise<void> {
 
 function getAllText(): string {
   return ocrResults.value
-    .map((result: OcrPageResult) => `--- ${t('PdfOcr.pageResult', { page: result.pageNumber, confidence: Math.round(result.confidence) })} ---\n${result.text}`)
+    .map((result: OcrPageResult) => `--- 第 ${result.pageNumber} 页（置信度 ${Math.round(result.confidence)}%） ---\n${result.text}`)
     .join('\n\n')
 }
 
@@ -348,11 +346,11 @@ async function handleCopyAll(): Promise<void> {
   try {
     await navigator.clipboard.writeText(text)
     isFeedbackError.value = false
-    feedbackMessage.value = t('PdfOcr.copySuccess')
+    feedbackMessage.value = '已复制到剪贴板'
   } catch (error: unknown) {
     console.error('Clipboard write failed', error)
     isFeedbackError.value = true
-    feedbackMessage.value = t('PdfOcr.copyFailed')
+    feedbackMessage.value = '复制失败，请手动选择文本复制'
   }
 }
 
@@ -362,7 +360,7 @@ function handleExportTxt(): void {
     return
   }
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
-  downloadBlob(blob, t('PdfOcr.exportFileName'))
+  downloadBlob(blob, 'ocr-result.txt')
 }
 </script>
 

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ToolLayout } from '@/components/tool-layout'
 import { FileUploader } from '@/components/file-uploader'
 import { ProgressBar } from '@/components/progress-bar'
@@ -12,7 +11,6 @@ import { getOutputFileName } from '@/utils/imageProcessor'
 import type { FileProcessingResult } from '@/types/toolkit'
 import type { ImageOutputFormat } from '@/types/image'
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
 const RESIZED_ZIP_NAME = 'resized-images.zip'
@@ -95,7 +93,7 @@ function handleReset() {
 </script>
 
 <template>
-  <ToolLayout :title="t('ImageResizer.title')">
+  <ToolLayout :title="'图片缩放裁剪'">
     <div class="resizer">
       <FileUploader
         v-if="!hasFiles"
@@ -106,7 +104,7 @@ function handleReset() {
       <template v-if="hasFiles">
         <div class="resizer__settings">
           <div class="resizer__field">
-            <span class="resizer__label">{{ t('ImageResizer.mode') }}</span>
+            <span class="resizer__label">{{ '操作模式' }}</span>
             <div class="resizer__toggle-group">
               <button
                 type="button"
@@ -115,7 +113,7 @@ function handleReset() {
                 :disabled="isProcessing"
                 @click="toolMode = 'resize'"
               >
-                {{ t('ImageResizer.resize') }}
+                {{ '缩放' }}
               </button>
               <button
                 type="button"
@@ -124,13 +122,13 @@ function handleReset() {
                 :disabled="isProcessing"
                 @click="toolMode = 'crop'"
               >
-                {{ t('ImageResizer.crop') }}
+                {{ '裁剪' }}
               </button>
             </div>
           </div>
 
           <div v-if="toolMode === 'resize'" class="resizer__field">
-            <span class="resizer__label">{{ t('ImageResizer.percentage') }}</span>
+            <span class="resizer__label">{{ '缩放比例' }}</span>
             <div class="resizer__toggle-group">
               <button
                 type="button"
@@ -139,7 +137,7 @@ function handleReset() {
                 :disabled="isProcessing"
                 @click="sizeInputMode = 'pixel'"
               >
-                {{ t('ImageResizer.inputModePixel') }}
+                {{ '按像素' }}
               </button>
               <button
                 type="button"
@@ -148,44 +146,44 @@ function handleReset() {
                 :disabled="isProcessing"
                 @click="sizeInputMode = 'percent'"
               >
-                {{ t('ImageResizer.inputModePercent') }}
+                {{ '按百分比' }}
               </button>
             </div>
           </div>
 
           <div v-if="toolMode === 'resize' && sizeInputMode === 'pixel'" class="resizer__row">
             <label class="resizer__label resizer__label--inline">
-              {{ t('ImageResizer.width') }}
+              {{ '宽度' }}
               <input v-model.number="targetWidth" type="number" min="1" class="resizer__input" :disabled="isProcessing" />
             </label>
             <label class="resizer__label resizer__label--inline">
-              {{ t('ImageResizer.height') }}
+              {{ '高度' }}
               <input v-model.number="targetHeight" type="number" min="1" class="resizer__input" :disabled="isProcessing" />
             </label>
             <label class="resizer__checkbox">
               <input v-model="keepAspectRatio" type="checkbox" :disabled="isProcessing" />
-              {{ t('ImageResizer.keepRatio') }}
+              {{ '保持宽高比' }}
             </label>
           </div>
 
           <div v-if="toolMode === 'resize' && sizeInputMode === 'percent'" class="resizer__field">
-            <label class="resizer__label">{{ t('ImageResizer.percentage') }}: {{ scalePercent }}%</label>
+            <label class="resizer__label">{{ '缩放比例' }}: {{ scalePercent }}%</label>
             <input v-model.number="scalePercent" type="range" min="1" max="200" class="resizer__slider" :disabled="isProcessing" />
           </div>
 
           <div v-if="toolMode === 'crop'" class="resizer__row">
             <label class="resizer__label resizer__label--inline">
-              {{ t('ImageResizer.width') }}
+              {{ '宽度' }}
               <input v-model.number="targetWidth" type="number" min="1" class="resizer__input" :disabled="isProcessing" />
             </label>
             <label class="resizer__label resizer__label--inline">
-              {{ t('ImageResizer.height') }}
+              {{ '高度' }}
               <input v-model.number="targetHeight" type="number" min="1" class="resizer__input" :disabled="isProcessing" />
             </label>
           </div>
 
           <div class="resizer__field">
-            <span class="resizer__label">{{ t('ImageResizer.presets') }}</span>
+            <span class="resizer__label">{{ '预设尺寸' }}</span>
             <div class="resizer__presets">
               <button
                 v-for="(preset, idx) in IMAGE_RESIZE_PRESETS"
@@ -202,9 +200,9 @@ function handleReset() {
 
           <div class="resizer__actions">
             <button class="resizer__btn resizer__btn--primary" type="button" :disabled="isProcessing" @click="handleApply">
-              {{ isProcessing ? t('ImageResizer.processing') : t('ImageResizer.apply') }}
+              {{ isProcessing ? '处理中...' : '应用' }}
             </button>
-            <button class="resizer__btn" type="button" @click="handleReset">{{ t('GlobalActions.reset') }}</button>
+            <button class="resizer__btn" type="button" @click="handleReset">{{ '重置' }}</button>
           </div>
         </div>
 
@@ -214,7 +212,7 @@ function handleReset() {
 
         <div v-if="isDone && successCount > 1" class="resizer__batch-download">
           <button class="resizer__btn resizer__btn--primary" type="button" @click="handleDownloadAll">
-            {{ t('ImageResizer.downloadAll') }}
+            {{ '打包下载全部' }}
           </button>
         </div>
       </template>

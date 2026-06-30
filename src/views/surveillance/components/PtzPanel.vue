@@ -2,10 +2,10 @@
   <div class="ptz-panel flex flex-col gap-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] p-4">
     <div class="flex items-center justify-between">
       <h3 class="text-sm font-medium text-[var(--color-text)]">
-        {{ $t('PtzPanel.title') }}
+        云台控制（模拟）
       </h3>
       <span class="rounded-full bg-[var(--color-fill-2)] px-2 py-0.5 text-xs text-[var(--color-text-secondary)]">
-        {{ $t('PtzPanel.simLabel') }}
+        模拟演示
       </span>
     </div>
 
@@ -14,7 +14,7 @@
       <button
         type="button"
         class="ptz-panel__btn rounded-md border border-[var(--color-border)] bg-white p-2 text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
-        :title="$t('PtzPanel.panUp')"
+        title="上移"
         @click="handlePan('up')"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
@@ -23,7 +23,7 @@
       <button
         type="button"
         class="ptz-panel__btn rounded-md border border-[var(--color-border)] bg-white p-2 text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
-        :title="$t('PtzPanel.panLeft')"
+        title="左移"
         @click="handlePan('left')"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -31,7 +31,7 @@
       <button
         type="button"
         class="ptz-panel__btn rounded-md border border-[var(--color-border)] bg-white p-2 text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
-        :title="$t('PtzPanel.resetView')"
+        title="复位"
         @click="ptzStore.resetView()"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/></svg>
@@ -39,7 +39,7 @@
       <button
         type="button"
         class="ptz-panel__btn rounded-md border border-[var(--color-border)] bg-white p-2 text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
-        :title="$t('PtzPanel.panRight')"
+        title="右移"
         @click="handlePan('right')"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
@@ -48,7 +48,7 @@
       <button
         type="button"
         class="ptz-panel__btn rounded-md border border-[var(--color-border)] bg-white p-2 text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
-        :title="$t('PtzPanel.panDown')"
+        title="下移"
         @click="handlePan('down')"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -60,7 +60,7 @@
       <button
         type="button"
         class="rounded-md border border-[var(--color-border)] bg-white p-1.5 text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
-        :title="$t('PtzPanel.zoomOut')"
+        title="缩小"
         @click="ptzStore.zoomOut()"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
@@ -77,7 +77,7 @@
       <button
         type="button"
         class="rounded-md border border-[var(--color-border)] bg-white p-1.5 text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
-        :title="$t('PtzPanel.zoomIn')"
+        title="放大"
         @click="ptzStore.zoomIn()"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -90,14 +90,14 @@
     <div class="ptz-panel__presets flex flex-col gap-2">
       <div class="flex items-center justify-between">
         <span class="text-xs font-medium text-[var(--color-text-secondary)]">
-          {{ $t('PtzPanel.presets') }}
+          预设位
         </span>
         <button
           type="button"
           class="text-xs text-[var(--color-primary)] hover:underline"
           @click="handleSavePreset"
         >
-          {{ $t('PtzPanel.savePreset') }}
+          保存当前视角
         </button>
       </div>
       <div
@@ -112,14 +112,14 @@
           class="text-xs text-[var(--color-primary)] hover:underline"
           @click="handleApplyPreset(preset.id)"
         >
-          {{ $t('PtzPanel.applyPreset') }}
+          应用
         </button>
         <button
           type="button"
           class="text-xs text-[var(--color-danger)] hover:underline"
           @click="ptzStore.deletePreset(preset.id)"
         >
-          {{ $t('PtzPanel.deletePreset') }}
+          删除
         </button>
       </div>
     </div>
@@ -130,9 +130,7 @@
 import { computed } from 'vue'
 import { usePtzDemoStore } from '@/stores/usePtzDemoStore'
 import { useZoneStore } from '@/stores/useZoneStore'
-import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
 const ptzStore = usePtzDemoStore()
 const zoneStore = useZoneStore()
 
@@ -152,7 +150,7 @@ function handleZoomInput(event: Event): void {
 
 function handleSavePreset(): void {
   const index = ptzStore.presetList.length + 1
-  const name = t('PtzPanel.defaultPresetName', { index })
+  const name = `预设-${index}`
   const preset = ptzStore.saveCurrentAsPreset(name, zoneStore.zones)
   zoneStore.replaceZones(preset.zones)
 }

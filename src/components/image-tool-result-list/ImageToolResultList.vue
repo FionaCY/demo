@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
 import { formatFileSize } from '@/utils/imageProcessor'
 import type { FileProcessingResult } from '@/types/toolkit'
 
-const { t } = useI18n()
 
 interface ImageToolResultListProps {
   /**
@@ -48,11 +46,11 @@ function handleDownload(index: number): void {
             type="button"
             @click="handleDownload(index)"
           >
-            {{ t('ImageConverter.downloadSingle') }}
+            {{ '下载' }}
           </button>
         </template>
         <template v-else-if="results[index]?.status === 'processing'">
-          <span class="image-tool-result-list__processing">{{ t('GlobalActions.processing') }}</span>
+          <span class="image-tool-result-list__processing">{{ '处理中...' }}</span>
         </template>
         <template v-else-if="results[index]?.status === 'error'">
           <span class="image-tool-result-list__error">{{ results[index]?.error?.message }}</span>

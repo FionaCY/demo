@@ -22,10 +22,10 @@
           v-else
           class="pdf-split-thumb-strip__fallback flex min-h-[5rem] items-center justify-center px-1 text-xxs text-[var(--color-text-secondary)]"
         >
-          {{ $t('PdfSplit.noPreview') }}
+          无预览
         </span>
         <span class="pdf-split-thumb-strip__label text-xxs text-[var(--color-text-secondary)]">
-          {{ $t('PdfSplit.pageLabel', { page: pageIdx + 1 }) }}
+          第 {{ pageIdx + 1 }} 页
         </span>
       </component>
     </div>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ToolLayout } from '@/components/tool-layout'
 import { FileUploader } from '@/components/file-uploader'
 import { ProgressBar } from '@/components/progress-bar'
@@ -10,7 +9,6 @@ import { compressImage, formatFileSize, getOutputFileName } from '@/utils/imageP
 import type { FileProcessingResult } from '@/types/toolkit'
 import type { ImageOutputFormat } from '@/types/image'
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
 const COMPRESSED_ZIP_NAME = 'compressed-images.zip'
@@ -91,7 +89,7 @@ function handleReset() {
 </script>
 
 <template>
-  <ToolLayout :title="t('ImageCompressor.title')">
+  <ToolLayout :title="'图片批量压缩'">
     <div class="compressor">
       <FileUploader
         v-if="!hasFiles"
@@ -103,8 +101,8 @@ function handleReset() {
         <div class="compressor__settings">
           <div class="compressor__field">
             <label class="compressor__label">
-              {{ t('ImageCompressor.quality') }}:
-              {{ t('ImageConverter.qualityPercent', { value: quality }) }}
+              {{ '压缩质量' }}:
+              {{ `${quality}%` }}
             </label>
             <input
               v-model.number="quality"
@@ -123,10 +121,10 @@ function handleReset() {
               :disabled="isProcessing"
               @click="handleCompress"
             >
-              {{ isProcessing ? t('ImageCompressor.compressing') : t('ImageCompressor.compress') }}
+              {{ isProcessing ? '压缩中...' : '开始压缩' }}
             </button>
             <button class="compressor__btn" type="button" @click="handleReset">
-              {{ t('GlobalActions.reset') }}
+              {{ '重置' }}
             </button>
           </div>
         </div>
@@ -146,20 +144,18 @@ function handleReset() {
             <div class="compressor__file-info">
               <span class="compressor__file-name">{{ file.name }}</span>
               <span class="compressor__file-size compressor__file-size--muted">
-                {{ t('ImageCompressor.originalSize') }}: {{ formatFileSize(file.size) }}
+                {{ '原始' }}: {{ formatFileSize(file.size) }}
               </span>
             </div>
             <div v-if="results[index]" class="compressor__file-status">
               <template v-if="results[index]?.status === 'done'">
                 <span class="compressor__success">
-                  {{ t('ImageCompressor.compressedSize') }}:
+                  {{ '压缩后' }}:
                   {{ formatFileSize(results[index]?.result?.size ?? 0) }}
                 </span>
                 <span class="compressor__saved">
                   {{
-                    t('ImageCompressor.savedPercent', {
-                      percent: savedPercent(file.size, results[index]?.result?.size ?? 0),
-                    })
+                    `节省 ${savedPercent(file.size, results[index]?.result?.size ?? 0)}%`
                   }}
                 </span>
                 <span
@@ -167,9 +163,7 @@ function handleReset() {
                   class="compressor__time compressor__file-size--muted"
                 >
                   {{
-                    t('ImageConverter.seconds', {
-                      value: ((results[index]?.processingTimeMs ?? 0) / 1000).toFixed(1),
-                    })
+                    `${((results[index]?.processingTimeMs ?? 0) / 1000).toFixed(1)} 秒`
                   }}
                 </span>
                 <button
@@ -177,11 +171,11 @@ function handleReset() {
                   type="button"
                   @click="handleDownloadSingle(index)"
                 >
-                  {{ t('ImageConverter.downloadSingle') }}
+                  {{ '下载' }}
                 </button>
               </template>
               <template v-else-if="results[index]?.status === 'processing'">
-                <span class="compressor__processing">{{ t('GlobalActions.processing') }}</span>
+                <span class="compressor__processing">{{ '处理中...' }}</span>
               </template>
               <template v-else-if="results[index]?.status === 'error'">
                 <span class="compressor__error">{{ results[index]?.error?.message }}</span>
@@ -192,7 +186,7 @@ function handleReset() {
 
         <div v-if="isDone && successCount > 1" class="compressor__batch-download">
           <button class="compressor__btn compressor__btn--primary" type="button" @click="handleDownloadAll">
-            {{ t('ImageCompressor.downloadAll') }}
+            {{ '打包下载全部' }}
           </button>
         </div>
       </template>

@@ -1,5 +1,5 @@
 <template>
-  <ToolLayout :title="t('PdfToImage.title')">
+  <ToolLayout :title="'PDF 转图片'">
     <div class="pdf-to-image flex min-h-[320px] flex-col gap-6">
       <FileUploader accept=".pdf" :multiple="false" :max-files="1" @files-selected="handleFilesSelected" />
 
@@ -13,7 +13,7 @@
       >
         <fieldset class="pdf-to-image__fieldset m-0 min-w-0 border-0 p-0">
           <legend class="pdf-to-image__legend mb-2 text-sm font-medium text-[var(--color-text)]">
-            {{ t('PdfToImage.dpiLabel') }}
+            {{ '分辨率 (DPI)' }}
           </legend>
           <div class="pdf-to-image__dpi-row flex flex-wrap gap-4">
             <label
@@ -36,7 +36,7 @@
 
         <fieldset class="pdf-to-image__fieldset m-0 min-w-0 border-0 p-0">
           <legend class="pdf-to-image__legend mb-2 text-sm font-medium text-[var(--color-text)]">
-            {{ t('PdfToImage.formatLabel') }}
+            {{ '图片格式' }}
           </legend>
           <div class="pdf-to-image__format-row flex flex-wrap gap-4">
             <label class="pdf-to-image__radio-label flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
@@ -48,7 +48,7 @@
                 value="image/png"
                 :disabled="isExporting"
               />
-              <span>{{ t('PdfToImage.formatPng') }}</span>
+              <span>{{ 'PNG' }}</span>
             </label>
             <label class="pdf-to-image__radio-label flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
               <input
@@ -59,14 +59,14 @@
                 value="image/jpeg"
                 :disabled="isExporting"
               />
-              <span>{{ t('PdfToImage.formatJpeg') }}</span>
+              <span>{{ 'JPEG' }}</span>
             </label>
           </div>
         </fieldset>
 
         <fieldset class="pdf-to-image__fieldset m-0 min-w-0 border-0 p-0">
           <legend class="pdf-to-image__legend mb-2 text-sm font-medium text-[var(--color-text)]">
-            {{ t('PdfToImage.pageRange') }}
+            {{ '页面范围' }}
           </legend>
           <div class="pdf-to-image__range-row flex flex-col gap-3">
             <label class="pdf-to-image__radio-label flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
@@ -78,7 +78,7 @@
                 value="all"
                 :disabled="isExporting"
               />
-              <span>{{ t('PdfToImage.allPages') }}</span>
+              <span>{{ '全部页面' }}</span>
             </label>
             <label class="pdf-to-image__radio-label flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
               <input
@@ -89,11 +89,11 @@
                 value="custom"
                 :disabled="isExporting"
               />
-              <span>{{ t('PdfToImage.customRange') }}</span>
+              <span>{{ '自定义范围' }}</span>
             </label>
             <div v-if="pageRangeMode === 'custom'" class="pdf-to-image__range-input-wrap pl-6">
               <label class="pdf-to-image__range-label block text-xs text-[var(--color-text-secondary)]">
-                {{ t('PdfToImage.rangeInput') }}
+                {{ '页码范围（如 1-5）' }}
               </label>
               <input
                 v-model="customRangeStr"
@@ -108,7 +108,7 @@
 
         <div class="pdf-to-image__preview rounded-lg border border-[var(--color-border)] bg-[var(--color-fill-1)] p-3">
           <p class="pdf-to-image__preview-title mb-2 text-xs font-medium text-[var(--color-text-secondary)]">
-            {{ t('PdfToImage.previewAlt') }}
+            {{ '第一页预览' }}
           </p>
           <div
             class="pdf-to-image__preview-frame flex min-h-[160px] items-center justify-center overflow-auto rounded-md bg-white p-2"
@@ -117,12 +117,12 @@
               v-if="isPreviewLoading || isDocLoading"
               class="pdf-to-image__preview-loading text-sm text-[var(--color-text-secondary)]"
             >
-              {{ t('GlobalStatus.loading') }}
+              {{ '加载中...' }}
             </span>
             <img
               v-else-if="previewUrl"
               :src="previewUrl"
-              :alt="t('PdfToImage.previewAlt')"
+              :alt="'第一页预览'"
               class="pdf-to-image__preview-img max-h-[480px] max-w-full object-contain"
             />
           </div>
@@ -134,14 +134,14 @@
           role="status"
           aria-live="polite"
         >
-          {{ t('PdfToImage.progress', { current: exportProgress.current, total: exportProgress.total }) }}
+          {{ `正在处理第 ${exportProgress.current} / ${exportProgress.total} 页` }}
         </p>
 
         <p
           v-if="exportPageCount > 1"
           class="pdf-to-image__zip-hint text-xs text-[var(--color-text-secondary)]"
         >
-          {{ t('PdfToImage.downloadZip') }}
+          {{ '打包下载 ZIP' }}
         </p>
 
         <button
@@ -150,7 +150,7 @@
           :disabled="!pdfDoc || isExporting || isDocLoading"
           @click="handleExport"
         >
-          {{ isExporting ? t('PdfToImage.exporting') : t('PdfToImage.exportButton') }}
+          {{ isExporting ? '导出中...' : '导出图片' }}
         </button>
       </div>
 
@@ -162,7 +162,7 @@
         <span
           class="pdf-to-image__spinner inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
         />
-        <span>{{ t('GlobalStatus.loading') }}</span>
+        <span>{{ '加载中...' }}</span>
       </div>
     </div>
   </ToolLayout>
@@ -171,7 +171,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import { useI18n } from 'vue-i18n'
 import { FileUploader } from '@/components/file-uploader'
 import { ToolLayout } from '@/components/tool-layout'
 import { useFileDownload } from '@/hooks/useFileDownload'
@@ -183,7 +182,6 @@ import {
   type RenderOptions,
 } from '@/utils/pdfToImage'
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
 /** DPI presets shown in the UI. */
@@ -295,7 +293,7 @@ async function handleFilesSelected(files: File[]): Promise<void> {
     pdfDoc.value = await loadPdfDocumentFromFile(file)
   } catch (error) {
     console.error('PdfToImage load PDF failed', error)
-    errorMessage.value = t('PdfToImage.exportFailed')
+    errorMessage.value = '导出失败'
     pdfFile.value = null
   } finally {
     isDocLoading.value = false
@@ -316,7 +314,7 @@ async function handleExport(): Promise<void> {
       indices = parsePageRangeToOneBasedIndices(customRangeStr.value, doc.numPages)
     }
   } catch {
-    errorMessage.value = t('PdfToImage.rangeInvalid')
+    errorMessage.value = '页码范围无效，请检查输入'
     return
   }
   errorMessage.value = ''
@@ -362,7 +360,7 @@ async function handleExport(): Promise<void> {
     }
   } catch (error) {
     console.error('PdfToImage export failed', error)
-    errorMessage.value = t('PdfToImage.exportFailed')
+    errorMessage.value = '导出失败'
   } finally {
     isExporting.value = false
     exportProgress.value = null

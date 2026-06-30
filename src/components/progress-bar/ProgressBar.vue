@@ -43,8 +43,8 @@ const barClass = computed(() => {
       <div :class="barClass" :style="{ width: `${percentage}%` }" />
     </div>
     <span class="progress-bar__text whitespace-nowrap text-xs">
-      {{ $t('ProgressBar.progress', { current, total }) }} ·
-      {{ $t('ProgressBar.percentage', { percent: percentage }) }}
+      {{ current }}/{{ total }} ·
+      {{ percentage }}%
     </span>
   </div>
 </template>

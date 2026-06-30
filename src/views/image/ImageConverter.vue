@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ToolLayout } from '@/components/tool-layout'
 import { FileUploader } from '@/components/file-uploader'
 import { ProgressBar } from '@/components/progress-bar'
@@ -10,7 +9,6 @@ import { convertImage, getOutputFileName, formatFileSize, isHeicFile } from '@/u
 import type { FileProcessingResult } from '@/types/toolkit'
 import type { ImageOutputFormat } from '@/types/image'
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
 const CONVERTED_IMAGES_ZIP_NAME = 'converted-images.zip'
@@ -91,7 +89,7 @@ function handleReset() {
 </script>
 
 <template>
-  <ToolLayout :title="t('ImageConverter.title')">
+  <ToolLayout :title="'图片格式转换'">
     <div class="converter flex flex-col">
       <FileUploader
         v-if="!hasFiles"
@@ -102,7 +100,7 @@ function handleReset() {
       <template v-if="hasFiles">
         <div class="converter__settings">
           <div class="converter__field">
-            <label class="converter__label">{{ t('ImageConverter.outputFormat') }}</label>
+            <label class="converter__label">{{ '输出格式' }}</label>
             <div class="converter__formats">
               <button
                 v-for="fmt in outputFormats"
@@ -120,8 +118,8 @@ function handleReset() {
 
           <div class="converter__field">
             <label class="converter__label">
-              {{ t('ImageConverter.quality') }}:
-              {{ t('ImageConverter.qualityPercent', { value: quality }) }}
+              {{ '输出质量' }}:
+              {{ `${quality}%` }}
             </label>
             <input
               v-model.number="quality"
@@ -140,10 +138,10 @@ function handleReset() {
               :disabled="isProcessing"
               @click="handleConvert"
             >
-              {{ isProcessing ? t('ImageConverter.converting') : t('ImageConverter.convert') }}
+              {{ isProcessing ? '转换中...' : '开始转换' }}
             </button>
             <button type="button" class="converter__btn" @click="handleReset">
-              {{ t('GlobalActions.reset') }}
+              {{ '重置' }}
             </button>
           </div>
         </div>
@@ -164,7 +162,7 @@ function handleReset() {
               <span class="converter__file-name">{{ file.name }}</span>
               <span class="converter__file-size">{{ formatFileSize(file.size) }}</span>
               <span v-if="isHeicFile(file)" class="converter__heic-warning">
-                {{ t('ImageConverter.heicWarning') }}
+                {{ 'HEIC 格式解码较慢，预计 6-8 秒/张' }}
               </span>
             </div>
             <div v-if="results[index]" class="converter__file-status">
@@ -174,17 +172,15 @@ function handleReset() {
                 </span>
                 <span v-if="results[index]?.processingTimeMs" class="converter__time">
                   {{
-                    t('ImageConverter.seconds', {
-                      value: ((results[index]?.processingTimeMs ?? 0) / 1000).toFixed(1),
-                    })
+                    `${((results[index]?.processingTimeMs ?? 0) / 1000).toFixed(1)} 秒`
                   }}
                 </span>
                 <button type="button" class="converter__download-btn" @click="handleDownloadSingle(index)">
-                  {{ t('ImageConverter.downloadSingle') }}
+                  {{ '下载' }}
                 </button>
               </template>
               <template v-else-if="results[index]?.status === 'processing'">
-                <span class="converter__processing">{{ t('GlobalActions.processing') }}</span>
+                <span class="converter__processing">{{ '处理中...' }}</span>
               </template>
               <template v-else-if="results[index]?.status === 'error'">
                 <span class="converter__error">{{ results[index]?.error?.message }}</span>
@@ -195,7 +191,7 @@ function handleReset() {
 
         <div v-if="isDone && successCount > 1" class="converter__batch-download">
           <button type="button" class="converter__btn converter__btn--primary" @click="handleDownloadAll">
-            {{ t('ImageConverter.downloadAll') }}
+            {{ '打包下载全部' }}
           </button>
         </div>
       </template>

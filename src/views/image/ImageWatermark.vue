@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ToolLayout } from '@/components/tool-layout'
 import { FileUploader } from '@/components/file-uploader'
 import { ProgressBar } from '@/components/progress-bar'
 import { ImageToolResultList } from '@/components/image-tool-result-list'
 import { useImageWatermark } from '@/hooks/useImageWatermark'
 
-const { t } = useI18n()
 
 const wm = reactive(useImageWatermark())
 </script>
 
 <template>
-  <ToolLayout :title="t('ImageWatermark.title')">
+  <ToolLayout :title="'图片水印'">
     <div class="watermark">
       <FileUploader
         v-if="!wm.hasFiles"
@@ -32,7 +30,7 @@ const wm = reactive(useImageWatermark())
                 :disabled="wm.isProcessing"
                 @click="wm.watermarkMode = 'text'"
               >
-                {{ t('ImageWatermark.textMode') }}
+                {{ '文字水印' }}
               </button>
               <button
                 type="button"
@@ -41,21 +39,21 @@ const wm = reactive(useImageWatermark())
                 :disabled="wm.isProcessing"
                 @click="wm.watermarkMode = 'image'"
               >
-                {{ t('ImageWatermark.imageMode') }}
+                {{ '图片水印' }}
               </button>
             </div>
           </div>
 
           <template v-if="wm.watermarkMode === 'text'">
-            <label class="watermark__label">{{ t('ImageWatermark.text') }}</label>
+            <label class="watermark__label">{{ '水印文字' }}</label>
             <input v-model="wm.textContent" type="text" class="watermark__input" :disabled="wm.isProcessing" />
-            <label class="watermark__label">{{ t('ImageWatermark.fontSize') }}: {{ wm.fontSize }}</label>
+            <label class="watermark__label">{{ '字号' }}: {{ wm.fontSize }}</label>
             <input v-model.number="wm.fontSize" type="range" min="12" max="72" class="watermark__slider" :disabled="wm.isProcessing" />
-            <label class="watermark__label">{{ t('ImageWatermark.fontColor') }}</label>
+            <label class="watermark__label">{{ '颜色' }}</label>
             <input v-model="wm.fontColor" type="color" class="watermark__color" :disabled="wm.isProcessing" />
-            <label class="watermark__label">{{ t('ImageWatermark.opacity') }}: {{ wm.textOpacity }}%</label>
+            <label class="watermark__label">{{ '透明度' }}: {{ wm.textOpacity }}%</label>
             <input v-model.number="wm.textOpacity" type="range" min="0" max="100" class="watermark__slider" :disabled="wm.isProcessing" />
-            <label class="watermark__label">{{ t('ImageWatermark.rotation') }}: {{ wm.rotationDeg }}°</label>
+            <label class="watermark__label">{{ '旋转角度' }}: {{ wm.rotationDeg }}°</label>
             <input v-model.number="wm.rotationDeg" type="range" min="-180" max="180" class="watermark__slider" :disabled="wm.isProcessing" />
           </template>
 
@@ -68,16 +66,16 @@ const wm = reactive(useImageWatermark())
               @change="wm.handleLogoChange"
             />
             <button type="button" class="watermark__btn" :disabled="wm.isProcessing" @click="wm.handlePickLogo">
-              {{ t('ImageWatermark.uploadLogo') }}
+              {{ '上传 Logo' }}
             </button>
-            <label class="watermark__label">{{ t('ImageWatermark.logoSize') }}: {{ wm.logoScalePercent }}%</label>
+            <label class="watermark__label">{{ 'Logo 大小' }}: {{ wm.logoScalePercent }}%</label>
             <input v-model.number="wm.logoScalePercent" type="range" min="10" max="200" class="watermark__slider" :disabled="wm.isProcessing" />
-            <label class="watermark__label">{{ t('ImageWatermark.opacity') }}: {{ wm.imageOpacity }}%</label>
+            <label class="watermark__label">{{ '透明度' }}: {{ wm.imageOpacity }}%</label>
             <input v-model.number="wm.imageOpacity" type="range" min="0" max="100" class="watermark__slider" :disabled="wm.isProcessing" />
           </template>
 
           <div class="watermark__field">
-            <span class="watermark__label">{{ t('ImageWatermark.position') }}</span>
+            <span class="watermark__label">{{ '水印位置' }}</span>
             <div class="watermark__grid">
               <button
                 v-for="pos in wm.POSITIONS"
@@ -94,7 +92,7 @@ const wm = reactive(useImageWatermark())
           </div>
 
           <div v-if="wm.previewUrl" class="watermark__preview">
-            <span class="watermark__label">{{ t('ImageWatermark.preview') }}</span>
+            <span class="watermark__label">{{ '预览' }}</span>
             <img :src="wm.previewUrl" alt="" class="watermark__preview-img" />
           </div>
 
@@ -105,9 +103,9 @@ const wm = reactive(useImageWatermark())
               :disabled="wm.isProcessing || (wm.watermarkMode === 'text' && !wm.textContent.trim()) || (wm.watermarkMode === 'image' && !wm.logoBlob)"
               @click="wm.handleApply"
             >
-              {{ wm.isProcessing ? t('GlobalActions.processing') : t('ImageWatermark.apply') }}
+              {{ wm.isProcessing ? '处理中...' : '添加水印' }}
             </button>
-            <button class="watermark__btn" type="button" @click="wm.handleReset">{{ t('GlobalActions.reset') }}</button>
+            <button class="watermark__btn" type="button" @click="wm.handleReset">{{ '重置' }}</button>
           </div>
         </div>
 
@@ -117,7 +115,7 @@ const wm = reactive(useImageWatermark())
 
         <div v-if="wm.isDone && wm.successCount > 1" class="watermark__batch-download">
           <button class="watermark__btn watermark__btn--primary" type="button" @click="wm.handleDownloadAll">
-            {{ t('ImageWatermark.downloadAll') }}
+            {{ '打包下载全部' }}
           </button>
         </div>
       </template>

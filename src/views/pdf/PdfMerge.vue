@@ -1,5 +1,5 @@
 <template>
-  <ToolLayout :title="t('ToolCard.pdfMerge')">
+  <ToolLayout :title="'PDF 合并'">
     <div class="pdf-merge flex min-h-[320px] flex-col gap-6">
       <FileUploader accept=".pdf" multiple @files-selected="handleFilesSelected" />
 
@@ -7,7 +7,7 @@
         v-if="sources.length > 0"
         class="pdf-merge__hint text-sm text-[var(--color-text-secondary)]"
       >
-        {{ $t('PdfMerge.dragHint') }}
+        拖拽调整合并顺序
       </p>
 
       <VueDraggable
@@ -24,7 +24,7 @@
           <button
             type="button"
             class="pdf-merge__drag-handle flex shrink-0 cursor-grab touch-none flex-col items-center justify-center rounded-md border-0 bg-[var(--color-fill-1)] px-2 py-1 text-[var(--color-text-secondary)] active:cursor-grabbing"
-            :aria-label="$t('PdfMerge.dragHint')"
+            aria-label="拖拽调整合并顺序"
           >
             <span class="pdf-merge__grip grid grid-cols-2 gap-0.5" aria-hidden="true">
               <span class="pdf-merge__grip-dot h-1 w-1 rounded-full bg-current" />
@@ -46,7 +46,7 @@
               class="pdf-merge__thumb-img max-h-full max-w-full object-contain"
             />
             <span v-else class="pdf-merge__thumb-fallback text-xs text-[var(--color-text-secondary)]">
-              {{ $t('PdfMerge.noPreview') }}
+              无预览
             </span>
           </div>
 
@@ -55,7 +55,7 @@
               {{ item.source.fileName }}
             </p>
             <p class="pdf-merge__pages mt-1 text-xs text-[var(--color-text-secondary)]">
-              {{ $t('PdfMerge.pageCount', { count: item.source.pageCount }) }}
+              {{ item.source.pageCount }} 页
             </p>
           </div>
 
@@ -65,7 +65,7 @@
             :disabled="isMerging"
             @click="handleRemoveSource(item.source.id)"
           >
-            {{ $t('PdfMerge.removeFile') }}
+            移除
           </button>
         </div>
       </VueDraggable>
@@ -74,7 +74,7 @@
         class="pdf-merge__action-bar sticky bottom-0 z-[1] -mx-2 flex flex-wrap items-center gap-3 border-t border-[var(--color-border)] bg-[var(--color-card-bg)] px-2 py-4 sm:-mx-0"
       >
         <p class="pdf-merge__total mr-auto text-sm text-[var(--color-text-secondary)]">
-          {{ $t('PdfMerge.totalPages', { count: totalPages }) }}
+          共 {{ totalPages }} 页
         </p>
         <button
           type="button"
@@ -82,7 +82,7 @@
           :disabled="sources.length === 0 || isMerging || isLoading"
           @click="handleClearAll"
         >
-          {{ $t('PdfMerge.clearAll') }}
+          清空全部
         </button>
         <button
           type="button"
@@ -90,10 +90,10 @@
           :disabled="!canMerge || isLoading"
           @click="handleMerge"
         >
-          {{ isMerging ? $t('PdfMerge.merging') : $t('PdfMerge.mergeButton') }}
+          {{ isMerging ? '合并中...' : '合并并下载' }}
         </button>
         <p v-if="sources.length === 1" class="w-full text-xs text-[var(--color-text-secondary)]">
-          {{ $t('PdfMerge.needAtLeastTwo') }}
+          至少需要 2 个 PDF 文件
         </p>
       </div>
 
@@ -106,7 +106,7 @@
         <span
           class="pdf-merge__spinner inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
         />
-        <span>{{ isMerging ? $t('PdfMerge.merging') : $t('PdfMerge.loadingFiles') }}</span>
+        <span>{{ isMerging ? '合并中...' : '正在加载文件...' }}</span>
       </div>
     </div>
   </ToolLayout>
@@ -114,7 +114,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { VueDraggable } from 'vue-draggable-plus'
 import { FileUploader } from '@/components/file-uploader'
 import { ToolLayout } from '@/components/tool-layout'
@@ -131,7 +130,6 @@ interface SourceItem {
   thumbnail: PdfThumbnail | null
 }
 
-const { t } = useI18n()
 const { downloadBlob } = useFileDownload()
 const { renderThumbnail } = usePdfThumbnail()
 
@@ -213,7 +211,7 @@ async function handleMerge(): Promise<void> {
     const pdfSources = sources.value.map((item: SourceItem) => item.source)
     const merged = await mergeFullPdfs(pdfSources)
     const blob = new Blob([merged], { type: 'application/pdf' })
-    downloadBlob(blob, t('PdfMerge.downloadFileName'))
+    downloadBlob(blob, 'merged.pdf')
   } catch (error) {
     console.error('Failed to merge PDFs', error)
   } finally {

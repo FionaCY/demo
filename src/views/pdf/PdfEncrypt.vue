@@ -1,10 +1,10 @@
 <template>
-  <ToolLayout :title="t('PdfEncrypt.title')">
+  <ToolLayout :title="'PDF 加密'">
     <div class="pdf-encrypt flex min-h-[320px] flex-col gap-6">
       <div
         class="pdf-encrypt__tabs flex flex-wrap gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-fill-1)] p-1"
         role="tablist"
-        :aria-label="t('PdfEncrypt.title')"
+        :aria-label="'PDF 加密'"
       >
         <button
           type="button"
@@ -18,7 +18,7 @@
           :aria-selected="mode === 'encrypt'"
           @click="handleModeChange('encrypt')"
         >
-          {{ $t('PdfEncrypt.modeEncrypt') }}
+          加密
         </button>
         <button
           type="button"
@@ -32,7 +32,7 @@
           :aria-selected="mode === 'decrypt'"
           @click="handleModeChange('decrypt')"
         >
-          {{ $t('PdfEncrypt.modeDecrypt') }}
+          解密
         </button>
       </div>
 
@@ -47,7 +47,7 @@
         <span
           class="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
         />
-        <span>{{ $t('PdfSplit.loadingPdf') }}</span>
+        <span>正在加载 PDF...</span>
       </div>
 
       <template v-if="pdfBuffer && !isReadingFile">
@@ -57,9 +57,7 @@
 
         <template v-if="mode === 'encrypt'">
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-encrypt-open-pw">{{
-              $t('PdfEncrypt.openPassword')
-            }}</label>
+            <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-encrypt-open-pw">打开密码</label>
             <input
               id="pdf-encrypt-open-pw"
               v-model="openPassword"
@@ -70,7 +68,7 @@
           </div>
 
           <div class="flex flex-col gap-1">
-            <span class="text-sm font-medium text-[var(--color-text)]">{{ $t('PdfEncrypt.passwordStrength') }}</span>
+            <span class="text-sm font-medium text-[var(--color-text)]">密码强度</span>
             <span class="text-sm text-[var(--color-text-secondary)]">{{ strengthLabel }}</span>
             <div class="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-[var(--color-fill-2)]">
               <div
@@ -82,9 +80,7 @@
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-encrypt-owner-pw">{{
-              $t('PdfEncrypt.ownerPassword')
-            }}</label>
+            <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-encrypt-owner-pw">权限密码（可选）</label>
             <input
               id="pdf-encrypt-owner-pw"
               v-model="ownerPassword"
@@ -92,22 +88,22 @@
               autocomplete="new-password"
               class="rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-text)]"
             />
-            <p class="text-xs text-[var(--color-text-secondary)]">{{ $t('PdfEncrypt.ownerPasswordHint') }}</p>
+            <p class="text-xs text-[var(--color-text-secondary)]">留空则与打开密码相同</p>
           </div>
 
           <fieldset class="m-0 flex flex-col gap-3 border-0 p-0">
-            <legend class="mb-1 text-sm font-medium text-[var(--color-text)]">{{ $t('PdfEncrypt.permissions') }}</legend>
+            <legend class="mb-1 text-sm font-medium text-[var(--color-text)]">权限设置</legend>
             <label class="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
               <input v-model="allowPrinting" type="checkbox" class="rounded border-[var(--color-border)]" />
-              {{ $t('PdfEncrypt.allowPrinting') }}
+              允许打印
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
               <input v-model="allowCopying" type="checkbox" class="rounded border-[var(--color-border)]" />
-              {{ $t('PdfEncrypt.allowCopying') }}
+              允许复制
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-sm text-[var(--color-text)]">
               <input v-model="allowModifying" type="checkbox" class="rounded border-[var(--color-border)]" />
-              {{ $t('PdfEncrypt.allowModifying') }}
+              允许编辑
             </label>
           </fieldset>
 
@@ -117,15 +113,13 @@
             :disabled="isBusy"
             @click="handleEncrypt"
           >
-            {{ isBusy ? $t('PdfEncrypt.encrypting') : $t('PdfEncrypt.encryptButton') }}
+            {{ isBusy ? '加密中...' : '加密并下载' }}
           </button>
         </template>
 
         <template v-else>
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-encrypt-decrypt-pw">{{
-              $t('PdfEncrypt.decryptPassword')
-            }}</label>
+            <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-encrypt-decrypt-pw">输入 PDF 密码</label>
             <input
               id="pdf-encrypt-decrypt-pw"
               v-model="decryptPassword"
@@ -136,7 +130,7 @@
           </div>
 
           <div class="flex flex-col gap-1">
-            <span class="text-sm font-medium text-[var(--color-text)]">{{ $t('PdfEncrypt.passwordStrength') }}</span>
+            <span class="text-sm font-medium text-[var(--color-text)]">密码强度</span>
             <span class="text-sm text-[var(--color-text-secondary)]">{{ decryptStrengthLabel }}</span>
             <div class="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-[var(--color-fill-2)]">
               <div
@@ -153,7 +147,7 @@
             :disabled="isBusy"
             @click="handleDecrypt"
           >
-            {{ isBusy ? $t('PdfEncrypt.decrypting') : $t('PdfEncrypt.decryptButton') }}
+            {{ isBusy ? '解密中...' : '解密并下载' }}
           </button>
         </template>
 
@@ -165,7 +159,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { FileUploader } from '@/components/file-uploader'
 import { ToolLayout } from '@/components/tool-layout'
 import { useFileDownload } from '@/hooks/useFileDownload'
@@ -175,7 +168,6 @@ type ToolMode = 'encrypt' | 'decrypt'
 
 type StrengthLevel = 'weak' | 'medium' | 'strong'
 
-const { t } = useI18n()
 const { downloadBlob } = useFileDownload()
 
 const mode = ref<ToolMode>('encrypt')
@@ -240,12 +232,12 @@ const strengthPercent = computed(() => strengthPercentFor(openPassword.value))
 function strengthLabelFor(password: string): string {
   const level = evaluatePasswordStrength(password)
   if (level === 'strong') {
-    return t('PdfEncrypt.strengthStrong')
+    return '强'
   }
   if (level === 'medium') {
-    return t('PdfEncrypt.strengthMedium')
+    return '中'
   }
-  return t('PdfEncrypt.strengthWeak')
+  return '弱'
 }
 
 function strengthBarClassFor(password: string): string {
@@ -293,7 +285,7 @@ async function handleFilesSelected(files: File[]): Promise<void> {
     pdfBuffer.value = await file.arrayBuffer()
   } catch (err) {
     console.error(err)
-    errorMessage.value = t('GlobalStatus.error')
+    errorMessage.value = '出错了'
     fileName.value = ''
   } finally {
     isReadingFile.value = false
@@ -307,7 +299,7 @@ async function handleEncrypt(): Promise<void> {
   }
   const userPw = openPassword.value.trim()
   if (!userPw) {
-    errorMessage.value = t('PdfEncrypt.passwordRequired')
+    errorMessage.value = '请输入密码'
     return
   }
   errorMessage.value = ''
@@ -326,7 +318,7 @@ async function handleEncrypt(): Promise<void> {
     downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${base}-encrypted.pdf`)
   } catch (err) {
     console.error(err)
-    errorMessage.value = t('GlobalStatus.error')
+    errorMessage.value = '出错了'
   } finally {
     isBusy.value = false
   }
@@ -339,7 +331,7 @@ async function handleDecrypt(): Promise<void> {
   }
   const pw = decryptPassword.value
   if (!pw) {
-    errorMessage.value = t('PdfEncrypt.passwordRequired')
+    errorMessage.value = '请输入密码'
     return
   }
   errorMessage.value = ''
@@ -350,7 +342,7 @@ async function handleDecrypt(): Promise<void> {
     downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${base}-decrypted.pdf`)
   } catch (err) {
     console.error(err)
-    errorMessage.value = t('PdfEncrypt.decryptFailed')
+    errorMessage.value = '密码错误或文件无法解密'
   } finally {
     isBusy.value = false
   }

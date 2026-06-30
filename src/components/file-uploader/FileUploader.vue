@@ -127,14 +127,14 @@ function handleFileChange(event: Event) {
         <line x1="12" y1="3" x2="12" y2="15" />
       </svg>
       <p class="file-uploader__hint mb-2 text-base">
-        {{ $t('FileUploader.dragHint') }}
+        拖拽文件到此处，或点击选择文件
       </p>
       <p class="file-uploader__accept mb-2 text-sm">
-        {{ $t('FileUploader.acceptTypes', { types: accept }) }}
+        支持格式：{{ accept }}
       </p>
       <p class="file-uploader__limits text-sm">
-        {{ $t('FileUploader.maxFiles', { max: maxFiles }) }} ·
-        {{ $t('FileUploader.maxSize', { size: formatSize(maxFileSize) }) }}
+        最多选择 {{ maxFiles }} 个文件 ·
+        单个文件不超过 {{ formatSize(maxFileSize) }}
       </p>
     </div>
   </div>

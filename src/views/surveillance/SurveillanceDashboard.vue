@@ -1,11 +1,11 @@
 <template>
-  <ToolLayout :title="t('SurveillanceDashboard.title')">
+  <ToolLayout :title="'监控区域智能检测'">
     <div class="surveillance flex flex-col gap-6">
       <div class="surveillance__top flex flex-col gap-4 lg:flex-row">
         <div class="surveillance__video flex-1">
           <div class="surveillance__source-bar mb-3 flex flex-wrap items-center gap-3">
             <span class="text-sm text-[var(--color-text-secondary)]">
-              {{ $t('SurveillanceDashboard.sourceLabel') }}:
+              视频源:
               <span class="font-medium text-[var(--color-text)]">{{ sourceLabel }}</span>
             </span>
             <button
@@ -13,12 +13,12 @@
               class="rounded-md border border-[var(--color-border)] bg-white px-3 py-1.5 text-sm text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
               @click="handleStartWebcam"
             >
-              {{ $t('SurveillanceDashboard.sourceWebcam') }}
+              摄像头
             </button>
             <label
               class="cursor-pointer rounded-md border border-[var(--color-border)] bg-white px-3 py-1.5 text-sm text-[var(--color-text)] hover:bg-[var(--color-fill-2)]"
             >
-              {{ $t('SurveillanceDashboard.sourceFile') }}
+              本地文件
               <input
                 type="file"
                 accept="video/*"
@@ -57,7 +57,7 @@
               :disabled="!zoneStore.canAddZone || zoneStore.isDrawing"
               @click="handleStartDrawing"
             >
-              {{ zoneStore.isDrawing ? $t('ZoneEditor.drawing') : $t('ZoneEditor.addZone') }}
+              {{ zoneStore.isDrawing ? '点击画布添加顶点，双击或按 Enter 完成' : '新建区域' }}
             </button>
             <button
               v-if="zoneStore.isDrawing"
@@ -65,7 +65,7 @@
               class="rounded-md border border-[var(--color-border)] bg-white px-3 py-1.5 text-sm text-[var(--color-danger)] hover:bg-[var(--color-fill-2)]"
               @click="zoneStore.cancelDrawing()"
             >
-              {{ $t('GlobalActions.cancel') }}
+              取消
             </button>
             <button
               v-if="zoneStore.isDrawing && zoneStore.drawingVertices.length >= 3"
@@ -73,7 +73,7 @@
               class="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90"
               @click="zoneStore.finishDrawing()"
             >
-              {{ $t('GlobalActions.confirm') }}
+              确认
             </button>
 
             <div class="ml-auto flex items-center gap-2">
@@ -81,23 +81,23 @@
                 type="button"
                 class="rounded-md border border-[var(--color-border)] bg-white px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-fill-2)] disabled:opacity-50"
                 :disabled="!zoneStore.canUndo"
-                :title="$t('ZoneDragEdit.undo')"
+                title="撤销"
                 @click="zoneStore.undo()"
               >
-                {{ $t('ZoneDragEdit.undo') }}
+                撤销
               </button>
               <button
                 type="button"
                 class="rounded-md border border-[var(--color-border)] bg-white px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-fill-2)] disabled:opacity-50"
                 :disabled="!zoneStore.canRedo"
-                :title="$t('ZoneDragEdit.redo')"
+                title="重做"
                 @click="zoneStore.redo()"
               >
-                {{ $t('ZoneDragEdit.redo') }}
+                重做
               </button>
               <label class="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
                 <input v-model="isEditMode" type="checkbox" class="rounded" />
-                {{ $t('ZoneEditor.editMode') }}
+                编辑模式
               </label>
             </div>
           </div>
@@ -106,13 +106,13 @@
         <aside class="surveillance__sidebar flex w-full flex-col gap-4 lg:w-72">
           <div class="rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] p-4">
             <h3 class="mb-3 text-sm font-medium text-[var(--color-text)]">
-              {{ $t('ZoneEditor.zoneCount', { count: zoneStore.zones.length }) }}
+              {{ zoneStore.zones.length }} 个区域
             </h3>
             <p
               v-if="zoneStore.zones.length === 0"
               class="text-xs text-[var(--color-text-secondary)]"
             >
-              {{ $t('ZoneEditor.noZones') }}
+              暂无区域，点击「新建区域」开始绘制
             </p>
             <ul class="flex flex-col gap-2">
               <li
@@ -130,7 +130,7 @@
                   class="text-xs text-[var(--color-danger)] hover:underline"
                   @click="zoneStore.deleteZone(zone.id)"
                 >
-                  {{ $t('ZoneEditor.deleteZone') }}
+                  删除区域
                 </button>
               </li>
             </ul>
@@ -149,7 +149,6 @@
 
 <script setup lang="ts">
 import { ref, computed, onBeforeUnmount, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ToolLayout } from '@/components/tool-layout'
 import { useVideoSourceStore } from '@/stores/useVideoSourceStore'
 import { useZoneStore } from '@/stores/useZoneStore'
@@ -159,7 +158,6 @@ import ZoneCanvas from './components/ZoneCanvas.vue'
 import PtzPanel from './components/PtzPanel.vue'
 import MotionPanel from './components/MotionPanel.vue'
 
-const { t } = useI18n()
 const videoSourceStore = useVideoSourceStore()
 const zoneStore = useZoneStore()
 const motionStore = useMotionDetectionStore()
@@ -169,12 +167,12 @@ const isEditMode = ref(false)
 
 const sourceLabel = computed(() => {
   if (videoSourceStore.sourceType === 'webcam') {
-    return t('SurveillanceDashboard.sourceWebcam')
+    return '摄像头'
   }
   if (videoSourceStore.sourceType === 'file') {
-    return t('SurveillanceDashboard.sourceFile')
+    return '本地文件'
   }
-  return t('SurveillanceDashboard.sourceNone')
+  return '未连接'
 })
 
 const errorMessage = computed(() => {
@@ -183,7 +181,7 @@ const errorMessage = computed(() => {
     return ''
   }
   const key = `SurveillanceDashboard.${code}` as const
-  return t(key)
+  return key
 })
 
 async function handleStartWebcam(): Promise<void> {

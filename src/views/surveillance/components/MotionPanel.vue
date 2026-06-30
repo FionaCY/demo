@@ -1,7 +1,7 @@
 <template>
   <div class="motion-panel flex flex-col gap-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] p-4">
     <h3 class="text-sm font-medium text-[var(--color-text)]">
-      {{ $t('MotionDetection.title') }}
+      运动检测
     </h3>
 
     <div class="flex items-center justify-between">
@@ -12,7 +12,7 @@
         :disabled="!canToggle"
         @click="handleToggle"
       >
-        {{ motionStore.isEnabled ? $t('MotionDetection.disable') : $t('MotionDetection.enable') }}
+        {{ motionStore.isEnabled ? '停止检测' : '启用检测' }}
       </button>
       <span
         v-if="motionStore.isEnabled"
@@ -23,13 +23,13 @@
           class="inline-block h-2 w-2 rounded-full"
           :class="motionStore.isMotionActive ? 'bg-[var(--color-danger)] animate-pulse' : 'bg-[var(--color-success)]'"
         />
-        {{ motionStore.isMotionActive ? $t('MotionDetection.motionDetected') : $t('MotionDetection.noMotion') }}
+        {{ motionStore.isMotionActive ? '检测到运动' : '无运动' }}
       </span>
     </div>
 
     <div class="flex flex-col gap-1">
       <label class="text-xs font-medium text-[var(--color-text-secondary)]">
-        {{ $t('MotionDetection.sensitivity') }}
+        灵敏度
       </label>
       <div class="flex gap-2">
         <button
@@ -54,7 +54,7 @@
       class="flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]"
     >
       <div class="flex justify-between">
-        <span>{{ $t('MotionDetection.score') }}</span>
+        <span>运动强度</span>
         <span class="tabular-nums">{{ scoreDisplay }}</span>
       </div>
       <div class="h-1.5 overflow-hidden rounded-full bg-[var(--color-fill-2)]">
@@ -70,7 +70,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { useMotionDetectionStore } from '@/stores/useMotionDetectionStore'
 import type { MotionSensitivity } from '@/types/surveillance'
 
@@ -87,13 +86,12 @@ const emit = defineEmits<{
   toggle: [enabled: boolean]
 }>()
 
-const { t } = useI18n()
 const motionStore = useMotionDetectionStore()
 
 const sensitivityLevels = computed<Array<{ value: MotionSensitivity; label: string }>>(() => [
-  { value: 'low', label: t('MotionDetection.sensitivityLow') },
-  { value: 'medium', label: t('MotionDetection.sensitivityMedium') },
-  { value: 'high', label: t('MotionDetection.sensitivityHigh') },
+  { value: 'low', label: '低' },
+  { value: 'medium', label: '中' },
+  { value: 'high', label: '高' },
 ])
 
 const scoreDisplay = computed(() => `${Math.round(motionStore.globalScore * 100)}%`)

@@ -1,5 +1,5 @@
 <template>
-  <ToolLayout :title="t('PdfPages.title')">
+  <ToolLayout :title="'PDF 页面操作'">
     <div class="pdf-pages flex min-h-[320px] flex-col gap-6">
       <FileUploader accept=".pdf" :multiple="false" :max-files="1" @files-selected="handleFilesSelected" />
 
@@ -12,13 +12,13 @@
         <span
           class="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
         />
-        <span>{{ $t('PdfPages.loadingPdf') }}</span>
+        <span>正在加载 PDF...</span>
       </div>
 
       <template v-if="pages.length > 0 && !isLoadingPdf">
         <div class="pdf-pages__toolbar flex flex-wrap items-center gap-3">
           <p class="text-sm text-[var(--color-text-secondary)]">
-            {{ $t('PdfPages.pageCount', { count: pages.length }) }}
+            共 {{ pages.length }} 页
           </p>
           <button
             type="button"
@@ -26,12 +26,12 @@
             :disabled="isSaving"
             @click="handleUndoAll"
           >
-            {{ $t('PdfPages.undoAll') }}
+            撤销所有修改
           </button>
         </div>
 
         <p class="text-sm text-[var(--color-text-secondary)]">
-          {{ $t('PdfPages.dragHint') }}
+          拖拽调整页面顺序
         </p>
 
         <VueDraggable
@@ -60,7 +60,7 @@
             </div>
 
             <span class="text-xs text-[var(--color-text-secondary)]">
-              {{ $t('PdfPages.pageLabel', { page: idx + 1 }) }}
+              第 {{ idx + 1 }} 页
             </span>
 
             <div
@@ -69,8 +69,8 @@
               <button
                 type="button"
                 class="pdf-pages__action-btn rounded bg-white/90 p-1 text-[var(--color-text-secondary)] shadow-sm backdrop-blur-sm hover:text-[var(--color-primary)]"
-                :aria-label="$t('PdfPages.rotateCcw')"
-                :title="$t('PdfPages.rotateCcw')"
+                aria-label="逆时针旋转"
+                title="逆时针旋转"
                 :disabled="isSaving"
                 @click.stop="handleRotate(page.id, -90)"
               >
@@ -79,8 +79,8 @@
               <button
                 type="button"
                 class="pdf-pages__action-btn rounded bg-white/90 p-1 text-[var(--color-text-secondary)] shadow-sm backdrop-blur-sm hover:text-[var(--color-primary)]"
-                :aria-label="$t('PdfPages.rotateCw')"
-                :title="$t('PdfPages.rotateCw')"
+                aria-label="顺时针旋转"
+                title="顺时针旋转"
                 :disabled="isSaving"
                 @click.stop="handleRotate(page.id, 90)"
               >
@@ -89,8 +89,8 @@
               <button
                 type="button"
                 class="pdf-pages__action-btn rounded bg-white/90 p-1 text-[var(--color-text-secondary)] shadow-sm backdrop-blur-sm hover:text-[var(--color-danger)]"
-                :aria-label="$t('PdfPages.deletePage')"
-                :title="$t('PdfPages.deletePage')"
+                aria-label="删除页面"
+                title="删除页面"
                 :disabled="isSaving || pages.length <= 1"
                 @click.stop="handleDeletePage(page.id)"
               >
@@ -111,7 +111,7 @@
             :disabled="!hasChanges || isSaving"
             @click="handleSave"
           >
-            {{ isSaving ? $t('PdfPages.saving') : $t('PdfPages.saveButton') }}
+            {{ isSaving ? '保存中...' : '保存并下载' }}
           </button>
         </div>
       </template>
@@ -121,7 +121,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { VueDraggable } from 'vue-draggable-plus'
 import { FileUploader } from '@/components/file-uploader'
 import { ToolLayout } from '@/components/tool-layout'
@@ -141,7 +140,6 @@ interface PageItem {
   rotation: number
 }
 
-const { t } = useI18n()
 const { downloadBlob } = useFileDownload()
 const { renderThumbnail } = usePdfThumbnail(160)
 
@@ -250,7 +248,7 @@ async function handleSave(): Promise<void> {
     downloadBlob(new Blob([result], { type: 'application/pdf' }), `${baseName}-edited.pdf`)
   } catch (error: unknown) {
     console.error('PDF page operations failed', error)
-    errorMessage.value = t('PdfPages.saveFailed')
+    errorMessage.value = '保存失败'
   } finally {
     isSaving.value = false
   }

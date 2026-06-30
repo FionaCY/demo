@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ToolLayout } from '@/components/tool-layout'
 import { FileUploader } from '@/components/file-uploader'
 import { ProgressBar } from '@/components/progress-bar'
@@ -27,42 +26,41 @@ interface AlbumItem {
   thumbHeight: number
 }
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
-const filterPresets: Array<{ value: PhotoFilterPreset; labelKey: string }> = [
-  { value: 'clean', labelKey: 'PhotoStudio.filterClean' },
-  { value: 'vivid', labelKey: 'PhotoStudio.filterVivid' },
-  { value: 'film', labelKey: 'PhotoStudio.filterFilm' },
-  { value: 'mono', labelKey: 'PhotoStudio.filterMono' },
+const filterPresets: Array<{ value: PhotoFilterPreset; label: string }> = [
+  { value: 'clean', label: '清透' },
+  { value: 'vivid', label: '鲜明' },
+  { value: 'film', label: '胶片' },
+  { value: 'mono', label: '黑白' },
 ]
 
 const backgroundOptions: Array<{
   value: IdPhotoBackground
-  labelKey: string
+  label: string
   color: string
 }> = [
-  { value: 'original', labelKey: 'PhotoStudio.bgOriginal', color: 'linear-gradient(135deg, #f8fafc, #cbd5e1)' },
-  { value: 'white', labelKey: 'PhotoStudio.bgWhite', color: '#ffffff' },
-  { value: 'red', labelKey: 'PhotoStudio.bgRed', color: '#dc2424' },
-  { value: 'blue', labelKey: 'PhotoStudio.bgBlue', color: '#246cdc' },
+  { value: 'original', label: '原图', color: 'linear-gradient(135deg, #f8fafc, #cbd5e1)' },
+  { value: 'white', label: '白底', color: '#ffffff' },
+  { value: 'red', label: '红底', color: '#dc2424' },
+  { value: 'blue', label: '蓝底', color: '#246cdc' },
 ]
 
-const cropPresets: Array<{ value: CropPreset; labelKey: string }> = [
-  { value: 'original', labelKey: 'PhotoStudio.cropOriginal' },
-  { value: 'square', labelKey: 'PhotoStudio.cropSquare' },
-  { value: 'portrait34', labelKey: 'PhotoStudio.cropPortrait34' },
-  { value: 'landscape43', labelKey: 'PhotoStudio.cropLandscape43' },
-  { value: 'story916', labelKey: 'PhotoStudio.cropStory916' },
-  { value: 'idOneInch', labelKey: 'PhotoStudio.cropIdOneInch' },
-  { value: 'idTwoInch', labelKey: 'PhotoStudio.cropIdTwoInch' },
+const cropPresets: Array<{ value: CropPreset; label: string }> = [
+  { value: 'original', label: '原始比例' },
+  { value: 'square', label: '1:1 方图' },
+  { value: 'portrait34', label: '3:4 竖图' },
+  { value: 'landscape43', label: '4:3 横图' },
+  { value: 'story916', label: '9:16 海报' },
+  { value: 'idOneInch', label: '一寸照' },
+  { value: 'idTwoInch', label: '二寸照' },
 ]
 
-const portraitEffects: Array<{ value: PortraitEffect; labelKey: string }> = [
-  { value: 'none', labelKey: 'PhotoStudio.portraitNone' },
-  { value: 'softFocus', labelKey: 'PhotoStudio.portraitSoftFocus' },
-  { value: 'backgroundBlur', labelKey: 'PhotoStudio.portraitBackgroundBlur' },
-  { value: 'backgroundDim', labelKey: 'PhotoStudio.portraitBackgroundDim' },
+const portraitEffects: Array<{ value: PortraitEffect; label: string }> = [
+  { value: 'none', label: '无' },
+  { value: 'softFocus', label: '柔焦' },
+  { value: 'backgroundBlur', label: '背景虚化' },
+  { value: 'backgroundDim', label: '背景压暗' },
 ]
 
 const albumItems = ref<AlbumItem[]>([])
@@ -131,7 +129,7 @@ async function refreshPreview(): Promise<void> {
     previewUrl.value = URL.createObjectURL(blob)
   } catch (error) {
     if (requestId === previewRequestId) {
-      previewError.value = error instanceof Error ? error.message : t('GlobalStatus.error')
+      previewError.value = error instanceof Error ? error.message : '出错了'
       revokePreviewUrl()
     }
   } finally {
@@ -244,7 +242,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ToolLayout :title="t('PhotoStudio.title')">
+  <ToolLayout :title="'AI 美颜相册'">
     <div class="photo-studio">
       <FileUploader
         v-if="!hasAlbum"
@@ -254,15 +252,15 @@ onBeforeUnmount(() => {
       />
 
       <div v-if="isLoadingAlbum" class="photo-studio__loading">
-        {{ t('GlobalStatus.loading') }}
+        {{ '加载中...' }}
       </div>
 
       <div v-if="hasAlbum" class="photo-studio__workspace">
         <aside class="photo-studio__library">
           <div class="photo-studio__library-header">
-            <strong>{{ t('PhotoStudio.album') }}</strong>
+            <strong>{{ '相册' }}</strong>
             <button type="button" class="photo-studio__link-btn" @click="handleClearAlbum">
-              {{ t('GlobalActions.reset') }}
+              {{ '重置' }}
             </button>
           </div>
           <div class="photo-studio__thumb-grid">
@@ -284,10 +282,10 @@ onBeforeUnmount(() => {
           <div class="photo-studio__preview">
             <img v-if="previewUrl" :src="previewUrl" :alt="activeItem?.file.name ?? ''" />
             <div v-else class="photo-studio__preview-empty">
-              {{ isPreviewing ? t('GlobalActions.processing') : t('GlobalStatus.noData') }}
+              {{ isPreviewing ? '处理中...' : '暂无数据' }}
             </div>
             <div v-if="isPreviewing" class="photo-studio__preview-badge">
-              {{ t('GlobalActions.processing') }}
+              {{ '处理中...' }}
             </div>
           </div>
           <p v-if="previewError" class="photo-studio__error">{{ previewError }}</p>
@@ -305,7 +303,7 @@ onBeforeUnmount(() => {
               :disabled="isProcessing || !activeItem"
               @click="handleDownloadActive"
             >
-              {{ t('PhotoStudio.downloadCurrent') }}
+              {{ '下载当前' }}
             </button>
             <button
               type="button"
@@ -313,14 +311,14 @@ onBeforeUnmount(() => {
               :disabled="isProcessing"
               @click="handleDownloadBatch"
             >
-              {{ t('PhotoStudio.downloadBatch') }}
+              {{ '批量打包' }}
             </button>
           </div>
         </section>
 
         <aside class="photo-studio__controls">
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.compose') }}</h2>
+            <h2>{{ '构图规格' }}</h2>
             <div class="photo-studio__preset-grid">
               <button
                 v-for="preset in cropPresets"
@@ -329,13 +327,13 @@ onBeforeUnmount(() => {
                 :class="{ 'photo-studio__preset-active': options.cropPreset === preset.value }"
                 @click="options.cropPreset = preset.value"
               >
-                {{ t(preset.labelKey) }}
+                {{ preset.label }}
               </button>
             </div>
           </section>
 
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.filter') }}</h2>
+            <h2>{{ '滤镜' }}</h2>
             <div class="photo-studio__segmented">
               <button
                 v-for="preset in filterPresets"
@@ -344,57 +342,57 @@ onBeforeUnmount(() => {
                 :class="{ 'photo-studio__segmented-active': options.filterPreset === preset.value }"
                 @click="options.filterPreset = preset.value"
               >
-                {{ t(preset.labelKey) }}
+                {{ preset.label }}
               </button>
             </div>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.filterIntensity') }} {{ options.filterIntensity }}%</span>
+              <span>{{ '滤镜强度' }} {{ options.filterIntensity }}%</span>
               <input v-model.number="options.filterIntensity" type="range" min="0" max="100" />
             </label>
           </section>
 
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.beauty') }}</h2>
+            <h2>{{ '美颜' }}</h2>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.skinSmooth') }} {{ options.skinSmooth }}%</span>
+              <span>{{ '智能磨皮' }} {{ options.skinSmooth }}%</span>
               <input v-model.number="options.skinSmooth" type="range" min="0" max="100" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.skinBright') }} {{ options.skinBright }}%</span>
+              <span>{{ '肤色提亮' }} {{ options.skinBright }}%</span>
               <input v-model.number="options.skinBright" type="range" min="0" max="60" />
             </label>
           </section>
 
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.adjust') }}</h2>
+            <h2>{{ '调色' }}</h2>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.exposure') }} {{ options.exposure }}</span>
+              <span>{{ '曝光' }} {{ options.exposure }}</span>
               <input v-model.number="options.exposure" type="range" min="-40" max="40" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.contrast') }} {{ options.contrast }}</span>
+              <span>{{ '对比' }} {{ options.contrast }}</span>
               <input v-model.number="options.contrast" type="range" min="-50" max="50" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.saturation') }} {{ options.saturation }}</span>
+              <span>{{ '饱和' }} {{ options.saturation }}</span>
               <input v-model.number="options.saturation" type="range" min="-50" max="70" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.warmth') }} {{ options.warmth }}</span>
+              <span>{{ '色温' }} {{ options.warmth }}</span>
               <input v-model.number="options.warmth" type="range" min="-40" max="40" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.highlights') }} {{ options.highlights }}</span>
+              <span>{{ '高光' }} {{ options.highlights }}</span>
               <input v-model.number="options.highlights" type="range" min="-40" max="60" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.shadows') }} {{ options.shadows }}</span>
+              <span>{{ '阴影' }} {{ options.shadows }}</span>
               <input v-model.number="options.shadows" type="range" min="-40" max="60" />
             </label>
           </section>
 
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.idPhoto') }}</h2>
+            <h2>{{ '证件照底色' }}</h2>
             <div class="photo-studio__swatches">
               <button
                 v-for="bg in backgroundOptions"
@@ -405,13 +403,13 @@ onBeforeUnmount(() => {
                 @click="options.background = bg.value"
               >
                 <span :style="{ background: bg.color }" />
-                {{ t(bg.labelKey) }}
+                {{ bg.label }}
               </button>
             </div>
           </section>
 
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.portrait') }}</h2>
+            <h2>{{ '人像氛围' }}</h2>
             <div class="photo-studio__preset-grid">
               <button
                 v-for="effect in portraitEffects"
@@ -420,39 +418,39 @@ onBeforeUnmount(() => {
                 :class="{ 'photo-studio__preset-active': options.portraitEffect === effect.value }"
                 @click="options.portraitEffect = effect.value"
               >
-                {{ t(effect.labelKey) }}
+                {{ effect.label }}
               </button>
             </div>
           </section>
 
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.detail') }}</h2>
+            <h2>{{ '质感细节' }}</h2>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.sharpen') }} {{ options.sharpen }}%</span>
+              <span>{{ '清晰度' }} {{ options.sharpen }}%</span>
               <input v-model.number="options.sharpen" type="range" min="0" max="100" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.grain') }} {{ options.grain }}%</span>
+              <span>{{ '胶片颗粒' }} {{ options.grain }}%</span>
               <input v-model.number="options.grain" type="range" min="0" max="100" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.vignette') }} {{ options.vignette }}%</span>
+              <span>{{ '暗角' }} {{ options.vignette }}%</span>
               <input v-model.number="options.vignette" type="range" min="0" max="100" />
             </label>
           </section>
 
           <section class="photo-studio__control-group">
-            <h2>{{ t('PhotoStudio.export') }}</h2>
+            <h2>{{ '导出' }}</h2>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.quality') }} {{ options.outputQuality }}%</span>
+              <span>{{ '质量' }} {{ options.outputQuality }}%</span>
               <input v-model.number="options.outputQuality" type="range" min="50" max="100" />
             </label>
             <label class="photo-studio__field">
-              <span>{{ t('PhotoStudio.maxEdge') }} {{ options.maxEdge }}px</span>
+              <span>{{ '最长边' }} {{ options.maxEdge }}px</span>
               <input v-model.number="options.maxEdge" type="range" min="800" max="4000" step="100" />
             </label>
             <button type="button" class="photo-studio__btn" @click="handleResetOptions">
-              {{ t('PhotoStudio.resetParams') }}
+              {{ '重置参数' }}
             </button>
           </section>
         </aside>

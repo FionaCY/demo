@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
 import piexif from 'piexifjs'
 import type { PiexifDict } from 'piexifjs'
 import { ToolLayout } from '@/components/tool-layout'
@@ -15,7 +14,6 @@ import {
   type ExifRow,
 } from '@/utils/exifTools'
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 
 const EXIF_ZIP_NAME = 'exif-cleared.zip'
@@ -41,11 +39,11 @@ async function loadExifForFirstFile(): Promise<void> {
     exifRows.value = flattenExif(exifObj)
     gpsText.value = parseGpsText(exifObj)
     if (exifRows.value.length === 0) {
-      loadError.value = t('ImageExif.noExif')
+      loadError.value = '未检测到 EXIF 信息'
     }
   } catch (error) {
     console.error('Failed to read EXIF', error)
-    loadError.value = error instanceof Error ? error.message : t('GlobalStatus.error')
+    loadError.value = error instanceof Error ? error.message : '出错了'
     exifRows.value = []
     gpsText.value = ''
   } finally {
@@ -91,7 +89,7 @@ async function stripAllExifForFiles(): Promise<{ fileName: string; blob: Blob }[
 }
 
 async function handleClearAll(): Promise<void> {
-  if (!window.confirm(t('ImageExif.clearAllConfirm'))) {
+  if (!window.confirm('确定清除所有 EXIF 信息？此操作不可撤销。')) {
     return
   }
   if (selectedFiles.value.length === 0) {
@@ -164,7 +162,7 @@ function handleOpenMap(): void {
       const exifObj = piexif.load(dataUrl)
       const coords = parseGpsCoords(exifObj)
       if (!coords) return
-      if (!window.confirm(t('ImageExif.gpsWarning'))) {
+      if (!window.confirm('查看地图将跳转外部服务，会发起网络请求')) {
         return
       }
       const { lat, lng } = coords
@@ -185,7 +183,7 @@ function handleReset(): void {
 </script>
 
 <template>
-  <ToolLayout :title="t('ImageExif.title')">
+  <ToolLayout :title="'EXIF 信息编辑'">
     <div class="exif-tool">
       <FileUploader
         v-if="selectedFiles.length === 0"
@@ -197,7 +195,7 @@ function handleReset(): void {
       <template v-else>
         <div class="exif-tool__toolbar">
           <button class="exif-tool__btn" type="button" @click="handleReset">
-            {{ t('GlobalActions.reset') }}
+            {{ '重置' }}
           </button>
           <button
             class="exif-tool__btn exif-tool__btn--primary"
@@ -205,7 +203,7 @@ function handleReset(): void {
             :disabled="selectedFiles.length === 0"
             @click="handleClearAll"
           >
-            {{ t('ImageExif.clearAll') }}
+            {{ '清除全部 EXIF' }}
           </button>
           <button
             class="exif-tool__btn"
@@ -213,7 +211,7 @@ function handleReset(): void {
             :disabled="selectedFiles.length === 0"
             @click="handleClearGps"
           >
-            {{ t('ImageExif.clearGps') }}
+            {{ '仅清除 GPS' }}
           </button>
         </div>
 
@@ -224,13 +222,13 @@ function handleReset(): void {
           </span>
         </p>
 
-        <div v-if="isLoadingExif" class="exif-tool__status">{{ t('GlobalStatus.loading') }}</div>
+        <div v-if="isLoadingExif" class="exif-tool__status">{{ '加载中...' }}</div>
         <p v-else-if="loadError" class="exif-tool__warn">{{ loadError }}</p>
 
         <div v-if="gpsText" class="exif-tool__gps">
-          <span class="exif-tool__gps-label">{{ t('ImageExif.gps') }}: {{ gpsText }}</span>
+          <span class="exif-tool__gps-label">{{ 'GPS 位置' }}: {{ gpsText }}</span>
           <button class="exif-tool__btn exif-tool__btn--link" type="button" @click="handleOpenMap">
-            {{ t('ImageExif.viewOnMap') }}
+            {{ '查看地图' }}
           </button>
         </div>
 
@@ -238,9 +236,9 @@ function handleReset(): void {
           <table v-if="exifRows.length > 0" class="exif-tool__table">
             <thead>
               <tr>
-                <th class="exif-tool__th">{{ t('ImageExif.section') }}</th>
-                <th class="exif-tool__th">{{ t('ImageExif.tagId') }}</th>
-                <th class="exif-tool__th">{{ t('ImageExif.value') }}</th>
+                <th class="exif-tool__th">{{ '区块' }}</th>
+                <th class="exif-tool__th">{{ '标签' }}</th>
+                <th class="exif-tool__th">{{ '值' }}</th>
               </tr>
             </thead>
             <tbody>

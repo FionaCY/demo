@@ -1,5 +1,4 @@
 import { ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { resizeImage, cropImage } from '@/utils/imageProcessor'
 
 export interface PresetSize {
@@ -16,7 +15,6 @@ export const IMAGE_RESIZE_PRESETS: PresetSize[] = [
 ]
 
 export function useImageResizer() {
-  const { t } = useI18n()
   const toolMode = ref<'resize' | 'crop'>('resize')
   const sizeInputMode = ref<'pixel' | 'percent'>('pixel')
   const targetWidth = ref(800)
@@ -27,13 +25,13 @@ export function useImageResizer() {
   function getPresetLabel(labelKey: PresetSize['labelKey']): string {
     switch (labelKey) {
       case 'preset128':
-        return t('ImageResizer.preset128')
+        return '头像 128×128'
       case 'preset300':
-        return t('ImageResizer.preset300')
+        return '缩略图 300×200'
       case 'preset1080':
-        return t('ImageResizer.preset1080')
+        return '社交媒体 1080×1080'
       case 'preset1920':
-        return t('ImageResizer.preset1920')
+        return '全高清 1920×1080'
       default:
         return ''
     }

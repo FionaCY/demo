@@ -1,5 +1,4 @@
 import { ref, computed, watch, onUnmounted, shallowRef } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { useBatchProcessing } from '@/hooks/useBatchProcessing'
 import { useFileDownload } from '@/hooks/useFileDownload'
 import { addWatermark, getOutputFileName } from '@/utils/imageProcessor'
@@ -24,7 +23,6 @@ const POSITIONS: WatermarkPosition[] = [
 ]
 
 export function useImageWatermark() {
-  const { t } = useI18n()
   const { downloadBlob, downloadAsZip } = useFileDownload()
 
   const selectedFiles = ref<File[]>([])
@@ -66,25 +64,25 @@ export function useImageWatermark() {
   function getPositionLabel(pos: WatermarkPosition): string {
     switch (pos) {
       case 'top-left':
-        return t('ImageWatermark.posTopLeft')
+        return '左上'
       case 'top-center':
-        return t('ImageWatermark.posTopCenter')
+        return '居上'
       case 'top-right':
-        return t('ImageWatermark.posTopRight')
+        return '右上'
       case 'middle-left':
-        return t('ImageWatermark.posMiddleLeft')
+        return '居左'
       case 'center':
-        return t('ImageWatermark.posCenter')
+        return '居中'
       case 'middle-right':
-        return t('ImageWatermark.posMiddleRight')
+        return '居右'
       case 'bottom-left':
-        return t('ImageWatermark.posBottomLeft')
+        return '左下'
       case 'bottom-center':
-        return t('ImageWatermark.posBottomCenter')
+        return '居下'
       case 'bottom-right':
-        return t('ImageWatermark.posBottomRight')
+        return '右下'
       case 'tiled':
-        return t('ImageWatermark.posTiled')
+        return '满屏平铺'
       default:
         return ''
     }

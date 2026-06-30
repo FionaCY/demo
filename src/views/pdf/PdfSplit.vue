@@ -1,5 +1,5 @@
 <template>
-  <ToolLayout :title="t('PdfSplit.title')">
+  <ToolLayout :title="'PDF 拆分'">
     <div class="pdf-split flex min-h-[320px] flex-col gap-6">
       <FileUploader accept=".pdf" :max-files="1" :multiple="false" @files-selected="handleFilesSelected" />
 
@@ -12,12 +12,12 @@
         <span
           class="pdf-split__spinner inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
         />
-        <span>{{ $t('PdfSplit.loadingPdf') }}</span>
+        <span>正在加载 PDF...</span>
       </div>
 
       <template v-if="pageCount > 0 && !isLoadingPdf">
         <fieldset class="pdf-split__modes m-0 flex flex-wrap gap-4 border-0 p-0">
-          <legend class="sr-only">{{ $t('PdfSplit.title') }}</legend>
+          <legend class="sr-only">PDF 拆分</legend>
           <label
             v-for="opt in modeOptions"
             :key="opt.value"
@@ -35,9 +35,7 @@
         </fieldset>
 
         <div v-if="splitMode === 'range'" class="pdf-split__field flex flex-col gap-1">
-          <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-split-range">{{
-            $t('PdfSplit.rangeInput')
-          }}</label>
+          <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-split-range">输入页码范围（如 1-5, 6-10）</label>
           <input
             id="pdf-split-range"
             v-model="rangeInput"
@@ -48,9 +46,7 @@
         </div>
 
         <div v-if="splitMode === 'fixed'" class="pdf-split__field flex flex-col gap-1">
-          <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-split-fixed">{{
-            $t('PdfSplit.fixedInput')
-          }}</label>
+          <label class="text-sm font-medium text-[var(--color-text)]" for="pdf-split-fixed">每组页数</label>
           <input
             id="pdf-split-fixed"
             v-model="fixedPagesInput"
@@ -62,7 +58,7 @@
         </div>
 
         <p class="pdf-split__segment-info text-sm text-[var(--color-text-secondary)]">
-          {{ $t('PdfSplit.segmentCount', { count: previewSegmentCount }) }}
+          将拆分为 {{ previewSegmentCount }} 个文件
         </p>
 
         <PdfSplitThumbnailStrip
@@ -74,10 +70,10 @@
         />
 
         <p v-if="rangeError" class="pdf-split__error text-sm text-[var(--color-danger)]">
-          {{ $t('PdfSplit.invalidRange') }}
+          无效的页码范围
         </p>
         <p v-if="splitError" class="pdf-split__error text-sm text-[var(--color-danger)]">
-          {{ $t('PdfSplit.splitFailed') }}
+          拆分失败
         </p>
 
         <div class="pdf-split__action-bar flex flex-wrap items-center gap-3">
@@ -87,7 +83,7 @@
             :disabled="!canSplit"
             @click="handleSplit"
           >
-            {{ isSplitting ? $t('PdfSplit.splitting') : $t('PdfSplit.splitButton') }}
+            {{ isSplitting ? '拆分中...' : '拆分并下载' }}
           </button>
         </div>
       </template>
@@ -97,7 +93,6 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { FileUploader } from '@/components/file-uploader'
 import { PdfSplitThumbnailStrip } from '@/components/pdf-split-thumbnail-strip'
 import { ToolLayout } from '@/components/tool-layout'
@@ -115,7 +110,6 @@ import type { PdfThumbnail } from '@/types/pdf'
 
 type SplitMode = 'range' | 'fixed' | 'single'
 
-const { t } = useI18n()
 const { downloadBlob, downloadAsZip } = useFileDownload()
 const { renderThumbnail } = usePdfThumbnail(112)
 
@@ -133,9 +127,9 @@ const rangeError = ref(false)
 const splitError = ref(false)
 
 const modeOptions = computed(() => [
-  { value: 'range' as const, label: t('PdfSplit.modeRange') },
-  { value: 'fixed' as const, label: t('PdfSplit.modeFixed') },
-  { value: 'single' as const, label: t('PdfSplit.modeSingle') },
+  { value: 'range' as const, label: '按页码范围' },
+  { value: 'fixed' as const, label: '按固定页数' },
+  { value: 'single' as const, label: '提取单页' },
 ])
 
 const parsedRanges = computed((): PageRange[] | null => {

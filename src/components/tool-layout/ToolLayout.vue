@@ -34,7 +34,7 @@ function handleBack() {
         >
           <polyline points="15 18 9 12 15 6" />
         </svg>
-        {{ $t('AppHeader.home') }}
+        首页
       </button>
       <h1 class="tool-layout__title m-0 text-2xl font-semibold">
         {{ title }}
