@@ -44,6 +44,7 @@ const imageDisplayHeight = ref(0)
 const cropRect = ref<CropRect>({ x: 0, y: 0, width: 1, height: 1 })
 const ratioPreset = ref<RatioPreset>('free')
 const dragState = ref<DragState | null>(null)
+const isSyncingTargetFromEditor = ref(false)
 const previewCanvasRef = ref<HTMLCanvasElement | null>(null)
 const sourceImageRef = ref<HTMLImageElement | null>(null)
 
@@ -80,9 +81,13 @@ function revokeImageUrl(): void {
 
 function emitCrop(): void {
   emit('cropChange', cropRect.value)
+  isSyncingTargetFromEditor.value = true
   emit('targetChange', {
     width: cropRect.value.width,
     height: cropRect.value.height,
+  })
+  nextTick(() => {
+    isSyncingTargetFromEditor.value = false
   })
 }
 
@@ -275,7 +280,7 @@ watch(
 watch(
   () => [props.targetWidth, props.targetHeight] as const,
   ([width, height]) => {
-    if (!hasImageSize.value || dragState.value) return
+    if (!hasImageSize.value || dragState.value || isSyncingTargetFromEditor.value) return
     cropRect.value = clampCropRect(
       centerCropRect(imageNaturalWidth.value, imageNaturalHeight.value, width, height),
       imageNaturalWidth.value,
