@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { resizeImage, cropImage } from '@/utils/imageProcessor'
+import type { CropRect } from '@/utils/imageCropGeometry'
 
 export interface PresetSize {
   width: number
@@ -43,17 +44,25 @@ export function useImageResizer() {
     sizeInputMode.value = 'pixel'
   }
 
+  async function processCropFile(file: File, cropRect: CropRect): Promise<Blob> {
+    return cropImage(file, {
+      x: Math.max(0, Math.round(cropRect.x)),
+      y: Math.max(0, Math.round(cropRect.y)),
+      width: Math.max(1, Math.round(cropRect.width)),
+      height: Math.max(1, Math.round(cropRect.height)),
+    })
+  }
+
   async function processOneFile(file: File): Promise<Blob> {
     const bitmap = await createImageBitmap(file)
     try {
       if (toolMode.value === 'crop') {
-        const tw = Math.max(1, Math.round(targetWidth.value))
-        const th = Math.max(1, Math.round(targetHeight.value))
-        const cropW = Math.min(tw, bitmap.width)
-        const cropH = Math.min(th, bitmap.height)
-        const sx = Math.max(0, Math.floor((bitmap.width - cropW) / 2))
-        const sy = Math.max(0, Math.floor((bitmap.height - cropH) / 2))
-        return cropImage(file, { x: sx, y: sy, width: cropW, height: cropH })
+        return processCropFile(file, {
+          x: 0,
+          y: 0,
+          width: bitmap.width,
+          height: bitmap.height,
+        })
       }
       let w = Math.max(1, Math.round(targetWidth.value))
       let h = Math.max(1, Math.round(targetHeight.value))
@@ -82,5 +91,6 @@ export function useImageResizer() {
     getPresetLabel,
     handlePreset,
     processOneFile,
+    processCropFile,
   }
 }
